@@ -119,6 +119,8 @@ for (const [engine, launcher] of [['chromium', chromium], ['firefox', firefox], 
     const problems = watch(page);
     try {
       await page.goto('/customer/');
+      await settled(page);
+      await expect(page.locator('#hamburger span').first()).toBeVisible();
       await page.locator('#hamburger').click();
       await expect(page.locator('#hamburger')).toHaveAttribute('aria-expanded', 'true');
       await page.keyboard.press('Escape');
@@ -177,6 +179,19 @@ for (const [engine, launcher] of [['chromium', chromium], ['firefox', firefox], 
       await expect(page.locator('#quiz-progress-label')).toHaveText(/^6\s*\/\s*6/);
       assert.deepEqual(problems, []);
       observations.push({ name: `${engine}-dialogs-quiz-reduced-motion`, passed: true, matches: result.data.matches.length });
+    } catch (error) {
+      const diagnostic = await page.evaluate(() => {
+        const button = document.getElementById('hamburger');
+        const rect = button?.getBoundingClientRect();
+        const style = button && getComputedStyle(button);
+        return { viewport: [innerWidth, innerHeight], readyState: document.readyState,
+          fonts: document.fonts.status, button: rect && { x: rect.x, y: rect.y, width: rect.width, height: rect.height,
+            display: style.display, visibility: style.visibility, opacity: style.opacity } };
+      }).catch(() => ({}));
+      observations.push({ name: `${engine}-dialogs-quiz-reduced-motion`, passed: false, error: error.message, diagnostic });
+      await fs.writeFile(path.join(output, `browser-failure-${engine}.json`), JSON.stringify({ engine, error: error.message, diagnostic, problems }, null, 2));
+      await page.screenshot({ path: path.join(screenshots, `browser-failure-${engine}.png`), timeout: 10000 }).catch(() => {});
+      throw error;
     } finally { await browser.close(); }
   });
 }

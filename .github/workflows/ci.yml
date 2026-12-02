@@ -86,3 +86,12 @@ jobs:
       - name: Verify booking flow, three engines and six widths
         working-directory: tests/browser
         run: npm test
+      - name: Preserve browser failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: browser-failure-evidence
+          path: |
+            docs/test-results/browser-regression.json
+            docs/test-results/browser-failure-*.json
+            docs/screenshots/immersive/after/browser-failure-*.png

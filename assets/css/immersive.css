@@ -123,4 +123,4 @@ body .gallery-thumbs .thumb-btn{flex:0 0 104px;height:78px}
 body .gallery-caption{min-height:24px}
 @media(max-width:900px){body .list-layout>.filter-panel{display:none}body .filter-open{display:inline-flex;margin-bottom:20px}}
 body .hamburger{align-items:center;justify-content:center;flex-direction:column;gap:4px}
-body .hamburger span{display:block;width:18px;height:1.5px;background:var(--primary)}
+body .hamburger span{display:block;width:18px;height:2px;margin:0;flex:none;background:var(--primary);transition:transform var(--motion-fast),opacity var(--motion-fast)}

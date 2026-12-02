@@ -63,6 +63,12 @@ Apache thử không có Supabase: chạy `tools/start-php-preview.ps1`, sau đó
 `npm run test:php`. Có thể đổi port bằng `QA_BASE_URL` / `QA_PHP_URL`, nhưng vẫn
 phải là loopback. Java integration: `mvn -B -ntp -f java-backend/pom.xml verify`.
 CI bổ sung browser regression trên Ubuntu; xem run theo đúng SHA của PR.
+Khi engine thất bại, harness lưu ảnh và trạng thái DOM/viewport để CI đính kèm
+artifact; không dùng force-click hoặc tắt kiểm tra độ ổn định để vượt lỗi.
+
+Lượt CI đầu ở `8c27a28` có timeout khi WebKit/Linux bấm menu, trong khi cùng
+luồng chạy được cục bộ. Đã thêm chờ font/network, sửa nét icon bị flex co lại và
+bổ sung diagnostics; kết quả CI cuối xem [Draft PR #7](https://github.com/nguyenhonggiang2407/YangHomestay/pull/7).
 
 ## Giới hạn kiểm chứng
 

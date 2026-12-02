@@ -7,6 +7,8 @@ không phải INP/CWV thực địa. Trước: 26/11/2026; sau: 02/12/2026.
 Các lượt dùng API Java/PostgreSQL cục bộ thật. Không lấy điểm này để tuyên bố
 hiệu năng production PHP. CPU benchmark thay đổi giữa các lượt; phép so sánh
 không kiểm soát hoàn toàn tải máy. Không chọn điểm cao nhất của các lần sửa.
+Snapshot này đo trước bản sửa hai nét icon menu mobile và harness diagnostics;
+không chạy lại Lighthouse cho thay đổi nhỏ đó. JSON gốc giữ nguyên số đo.
 
 ## Điểm đo
 

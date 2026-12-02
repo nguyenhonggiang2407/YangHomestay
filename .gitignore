@@ -30,3 +30,5 @@ node_modules/
 playwright-report/
 tests/browser/test-results/
 docs/performance/immersive/**/*.html
+docs/test-results/browser-failure-*.json
+docs/screenshots/immersive/after/browser-failure-*.png
