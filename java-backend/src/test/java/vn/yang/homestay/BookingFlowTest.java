@@ -460,6 +460,8 @@ class BookingFlowTest {
         Map.of("q3", List.of("unsupported-amenity")),
         Map.of("q4", -1),
         Map.of("q4", 1.5),
+        Map.of("district", "unsupported-region"),
+        Map.of("district", List.of("Tây Hồ")),
         Map.of("guests", 1),
         Map.of("check_in", futureDate(700).toString()),
         Map.of("check_in", "2027-02-30", "check_out", "2027-03-02"),
@@ -468,6 +470,41 @@ class BookingFlowTest {
       input.putAll(invalid);
       assertThat(guest.post("yangmatch", input).statusCode()).as("Criteria: %s", invalid)
           .isEqualTo(422);
+    }
+  }
+
+  @Test
+  void yangMatchFiltersDistrictBeforeRankingAndEmptyDistrictPreservesLegacyResults() throws Exception {
+    long selectedProperty = matchProperty("district-selected", "active");
+    long otherProperty = matchProperty("district-other", "active");
+    try {
+      jdbc.update("update public.properties set district = 'Tây Hồ' where id = ?", otherProperty);
+      long selected = matchUnit(selectedProperty, "district-selected", 200, 2, "active");
+      for (int index = 0; index < 3; index++) {
+        long other = matchUnit(otherProperty, "district-other-" + index, 250, 2, "active");
+        jdbc.update("""
+            insert into public.unit_experience_tags (unit_id, tag_id, weight)
+            select ?, id, 10 from public.experience_tags where code in ('solo', 'modern')
+            """, other);
+      }
+      CustomerSession guest = new CustomerSession();
+      var input = matchAnswers("solo", "modern", List.of(), 500);
+      var unrestricted = guest.post("yangmatch", input).data(200).path("matches");
+      assertThat(unrestricted.size()).isEqualTo(3);
+      assertThat(unrestricted.findValues("unit").stream().map(unit -> unit.path("id").asLong()).toList())
+          .doesNotContain(selected);
+      input.put("district", "");
+      assertThat(guest.post("yangmatch", input).data(200).path("matches")).isEqualTo(unrestricted);
+      input.put("district", "Hoàn Kiếm");
+      var filtered = guest.post("yangmatch", input).data(200);
+      assertThat(filtered.path("answers").path("district").asString()).isEqualTo("Hoàn Kiếm");
+      assertThat(filtered.path("matches").size()).isEqualTo(1);
+      assertThat(filtered.path("matches").path(0).path("unit").path("id").asLong()).isEqualTo(selected);
+      input.put("district", "Ba Đình");
+      assertThat(guest.post("yangmatch", input).data(200).path("matches").size()).isZero();
+    } finally {
+      removeMatchProperty(selectedProperty);
+      removeMatchProperty(otherProperty);
     }
   }
 

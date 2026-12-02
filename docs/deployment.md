@@ -28,8 +28,12 @@ nguồn, thời gian build và runtime `php-supabase`. Trường
 
 Với website đang hoạt động:
 
-1. Sao lưu `httpdocs` vào thư mục `private` ngoài webroot.
-2. Tải ZIP vào `private`, rồi giải nén đè các tệp web vào `httpdocs`.
+1. Sao chép các tệp/thư mục web cần thay vào một thư mục con mới trong `private`.
+   Mở chính thư mục đích và xác minh bản sao đã tồn tại ngoài `httpdocs`.
+   Không nhập `../private/...` vào trường tên archive: Plesk có thể chỉ giữ basename.
+2. Tải ZIP allowlist vào `private`. Nếu Plesk chỉ giải nén vào thư mục hiện tại,
+   chuyển riêng ZIP web không chứa secrets sang `httpdocs`, giải nén có thay thế,
+   rồi chuyển ZIP trở lại `private`. Không tạo archive toàn bộ website trong webroot.
    Giữ nguyên `backend/config.supabase.local.php` và dữ liệu upload hiện có.
 3. Không chạy seed hoặc migration chỉ vì cập nhật gói giao diện.
 4. Đối chiếu `/release.json` với commit dự kiến; so sánh hash các tệp web
@@ -40,6 +44,19 @@ Với website đang hoạt động:
 `.htaccess` trong gói chặn mã nguồn Java/Git, SQL, công cụ, tài liệu và
 archive kể cả khi các tệp này đã tồn tại từ một lần upload cũ.
 CSS/JS nội bộ có phiên bản URL để trình duyệt lấy bản mới sau cập nhật.
+
+## Bản giao diện 2.0
+
+Gói có thêm `assets/css`, `assets/js`, `assets/fonts`, ảnh WebP và thông báo giấy
+phép font/GSAP. Không cần Node hoặc bước build trên HelioHost: các tài sản phân
+phối đã nằm trong source. Java source, JAR, SQL, test, node_modules và cấu hình
+Supabase riêng tiếp tục bị loại khỏi ZIP.
+
+Backend chỉ thêm bộ lọc khu vực tùy chọn cho YangMatch và sửa mã HTTP 419 trên
+Apache. Không cần chạy migration hay seed cho đợt giao diện này. Luôn xác minh
+`/release.json` (`interfaceVersion`, `sourceCommit`) và hash các CSS/JS/fonts/ảnh
+công khai sau khi deploy. Không gửi đơn đặt hoặc tạo tài khoản trên DB production
+để kiểm thử; chỉ đọc danh sách, chi tiết, báo giá và kết quả YangMatch.
 
 ## Phạm vi bản PHP ngày 19/11/2026
 

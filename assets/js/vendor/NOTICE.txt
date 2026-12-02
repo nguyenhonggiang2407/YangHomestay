@@ -1,0 +1,2 @@
+Standard 'no charge' license: https://gsap.com/standard-license.
+Copyright 2026 GreenSock. Original @license headers retained in vendor files.

@@ -1,0 +1,211 @@
+{
+  "testedAt": "2026-12-02T13:33:07.894Z",
+  "base": "http://127.0.0.1:18778/",
+  "environment": "Real local Java/PostgreSQL; no production writes; cross-engine and responsive checks run sequentially.",
+  "observations": [
+    {
+      "name": "customer-ui-flow",
+      "passed": true,
+      "bookingId": 15,
+      "total": 1800000,
+      "requests": 1,
+      "data": "fictional local account; booking cancelled"
+    },
+    {
+      "name": "chromium-dialogs-quiz-reduced-motion",
+      "passed": true,
+      "matches": 3
+    },
+    {
+      "name": "firefox-dialogs-quiz-reduced-motion",
+      "passed": true,
+      "matches": 3
+    },
+    {
+      "name": "webkit-dialogs-quiz-reduced-motion",
+      "passed": true,
+      "matches": 3
+    },
+    {
+      "name": "receipt-negative-cases",
+      "passed": true,
+      "cases": [
+        "missing ID",
+        "inaccessible ID"
+      ]
+    },
+    {
+      "name": "transport-retry-and-missing-gsap",
+      "passed": true,
+      "note": "Only failed transports were injected; successful results came from the real local API."
+    },
+    {
+      "name": "home",
+      "width": 360,
+      "status": 200,
+      "overflow": false,
+      "problems": []
+    },
+    {
+      "name": "search",
+      "width": 360,
+      "status": 200,
+      "overflow": false,
+      "problems": []
+    },
+    {
+      "name": "detail",
+      "width": 360,
+      "status": 200,
+      "overflow": false,
+      "problems": []
+    },
+    {
+      "name": "yangmatch",
+      "width": 360,
+      "status": 200,
+      "overflow": false,
+      "problems": []
+    },
+    {
+      "name": "home",
+      "width": 390,
+      "status": 200,
+      "overflow": false,
+      "problems": []
+    },
+    {
+      "name": "search",
+      "width": 390,
+      "status": 200,
+      "overflow": false,
+      "problems": []
+    },
+    {
+      "name": "detail",
+      "width": 390,
+      "status": 200,
+      "overflow": false,
+      "problems": []
+    },
+    {
+      "name": "yangmatch",
+      "width": 390,
+      "status": 200,
+      "overflow": false,
+      "problems": []
+    },
+    {
+      "name": "home",
+      "width": 768,
+      "status": 200,
+      "overflow": false,
+      "problems": []
+    },
+    {
+      "name": "search",
+      "width": 768,
+      "status": 200,
+      "overflow": false,
+      "problems": []
+    },
+    {
+      "name": "detail",
+      "width": 768,
+      "status": 200,
+      "overflow": false,
+      "problems": []
+    },
+    {
+      "name": "yangmatch",
+      "width": 768,
+      "status": 200,
+      "overflow": false,
+      "problems": []
+    },
+    {
+      "name": "home",
+      "width": 1024,
+      "status": 200,
+      "overflow": false,
+      "problems": []
+    },
+    {
+      "name": "search",
+      "width": 1024,
+      "status": 200,
+      "overflow": false,
+      "problems": []
+    },
+    {
+      "name": "detail",
+      "width": 1024,
+      "status": 200,
+      "overflow": false,
+      "problems": []
+    },
+    {
+      "name": "yangmatch",
+      "width": 1024,
+      "status": 200,
+      "overflow": false,
+      "problems": []
+    },
+    {
+      "name": "home",
+      "width": 1440,
+      "status": 200,
+      "overflow": false,
+      "problems": []
+    },
+    {
+      "name": "search",
+      "width": 1440,
+      "status": 200,
+      "overflow": false,
+      "problems": []
+    },
+    {
+      "name": "detail",
+      "width": 1440,
+      "status": 200,
+      "overflow": false,
+      "problems": []
+    },
+    {
+      "name": "yangmatch",
+      "width": 1440,
+      "status": 200,
+      "overflow": false,
+      "problems": []
+    },
+    {
+      "name": "home",
+      "width": 1920,
+      "status": 200,
+      "overflow": false,
+      "problems": []
+    },
+    {
+      "name": "search",
+      "width": 1920,
+      "status": 200,
+      "overflow": false,
+      "problems": []
+    },
+    {
+      "name": "detail",
+      "width": 1920,
+      "status": 200,
+      "overflow": false,
+      "problems": []
+    },
+    {
+      "name": "yangmatch",
+      "width": 1920,
+      "status": 200,
+      "overflow": false,
+      "problems": []
+    }
+  ]
+}

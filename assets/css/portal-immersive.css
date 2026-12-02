@@ -1,0 +1,17 @@
+/* Shared with the customer palette; operational screens use restrained motion. */
+body{background:var(--bg);color:var(--text)}
+body .sidebar{background:#183c32;color:#fff;border-right:0}
+body .sidebar a{color:#e5ebe1}body .sidebar a.active{background:#2d5143;color:#fff}
+body .hero-strip{background:#fff;border:1px solid #d7d6ca;border-radius:4px;box-shadow:none}
+body .card,body .stat-card,body .modal-box,body .login-card{border-radius:4px;box-shadow:none;border-color:#d7d6ca}
+body .btn{border-radius:3px;min-height:42px;transition:background .18s,color .18s}
+body .btn-primary{background:#183c32;color:#fff}
+body :is(a,button,input,select,textarea):focus-visible{outline:3px solid #987029;outline-offset:3px}
+body :is(input,select,textarea){min-height:42px;accent-color:#183c32}
+body :is(.table-wrap,.table-container){overflow-x:auto;overscroll-behavior-x:contain}
+body th{font-size:11px;letter-spacing:.04em;text-align:left;background:#eeeadf}
+body td{line-height:1.6}body tbody tr:hover{background:#f6f3eb}
+body .toast{animation:portal-feedback .22s ease-out}
+@keyframes portal-feedback{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(max-width:600px){body .content,body .main-content{padding:16px}body .hero-strip{padding:18px}body .modal-box{max-width:calc(100vw - 24px)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
