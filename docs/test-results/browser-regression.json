@@ -1,5 +1,5 @@
 {
-  "testedAt": "2026-12-02T13:51:59.176Z",
+  "testedAt": "2026-12-02T14:04:16.047Z",
   "base": "http://127.0.0.1:18778/",
   "environment": "Real local Java/PostgreSQL; no production writes; cross-engine and responsive checks run sequentially.",
   "observations": [

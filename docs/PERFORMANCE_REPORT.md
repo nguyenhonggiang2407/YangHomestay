@@ -7,40 +7,41 @@ không phải INP/CWV thực địa. Trước: 26/11/2026; sau: 02/12/2026.
 Các lượt dùng API Java/PostgreSQL cục bộ thật. Không lấy điểm này để tuyên bố
 hiệu năng production PHP. CPU benchmark thay đổi giữa các lượt; phép so sánh
 không kiểm soát hoàn toàn tải máy. Không chọn điểm cao nhất của các lần sửa.
-Snapshot này đo trước bản sửa hai nét icon menu mobile và harness diagnostics;
-không chạy lại Lighthouse cho thay đổi nhỏ đó. JSON gốc giữ nguyên số đo.
+Snapshot sau được đo lại sau khi sửa icon menu và loại bỏ backdrop-filter
+kế thừa. Không suy ra quan hệ nhân quả hoàn toàn từ các lượt lab khác tải máy.
 
 ## Điểm đo
 
 | Trang | Performance trước → sau | Accessibility trước → sau | Best practices sau | SEO sau |
 | --- | --- | --- | --- | --- |
-| Trang chủ | 48 → 63 | 92 → 100 | 100 | 100 |
-| Tìm kiếm | 96 → 54 | 95 → 100 | 100 | 100 |
-| Chi tiết căn | 47 → 48 | 93 → 100 | 100 | 100 |
-| YangMatch | 99 → 81 | 91 → 100 | 100 | 100 |
+| Trang chủ | 48 → 86 | 92 → 100 | 100 | 100 |
+| Tìm kiếm | 96 → 82 | 95 → 100 | 100 | 100 |
+| Chi tiết căn | 47 → 79 | 93 → 100 | 100 | 100 |
+| YangMatch | 99 → 97 | 91 → 100 | 100 | 100 |
 
 | Trang | LCP trước → sau (s) | CLS trước → sau | TBT trước → sau (ms) |
 | --- | --- | --- | --- |
-| Trang chủ | 7.35 → 3.17 | 0.097 → 0.002 | 600 → 2120 |
-| Tìm kiếm | 1.73 → 4.56 | 0.000 → 0.001 | 199 → 1907 |
-| Chi tiết căn | 8.11 → 6.96 | 0.000 → 0.001 | 1427 → 1921 |
-| YangMatch | 1.77 → 2.11 | 0.000 → 0.017 | 0 → 637 |
+| Trang chủ | 7.35 → 4.11 | 0.097 → 0.002 | 600 → 13 |
+| Tìm kiếm | 1.73 → 4.23 | 0.000 → 0.119 | 199 → 52 |
+| Chi tiết căn | 8.11 → 4.10 | 0.000 → 0.046 | 1427 → 340 |
+| YangMatch | 1.77 → 1.44 | 0.000 → 0.031 | 0 → 176 |
 
 ## Kết luận và giới hạn
 
-Mục tiêu Performance ≥90 **chưa đạt**. Điểm tìm kiếm và YangMatch thấp hơn
-baseline; TBT vẫn cao. Không coi nâng cấp này đã nghiệm thu về hiệu năng.
+Mục tiêu Performance ≥90 **chưa đạt trên tất cả trang**. TBT/LCP còn là
+điểm cần cải thiện; không dùng điểm một trang để đại diện toàn ứng dụng. Không coi nâng cấp này đã nghiệm thu về hiệu năng.
 Accessibility/Best practices/SEO tự động đều đạt 100 trong snapshot sau;
 điều đó không thay thế kiểm toán WCAG hoặc bảo mật thủ công đầy đủ.
 
 Đã sửa các nguyên nhân xác minh được: ảnh gallery responsive thay ảnh lớn,
 font Việt self-host, nén response văn bản, chuyển manifest ảnh khỏi head,
-GSAP/ScrollTrigger chỉ tải desktop lúc rảnh; mobile dùng CSS và reduced motion
+GSAP/ScrollTrigger chỉ tải desktop lúc rảnh; bỏ blur kế thừa trên header/badge;
+mobile dùng CSS và reduced motion
 không tải thư viện. Gallery giữ trước chiều cao thumbnail/caption; bộ lọc mobile
 không biến mất khỏi luồng layout sau paint. Thông báo demo giữ chỗ từ HTML.
 
 Một thử nghiệm content-visibility đã được bỏ do không chứng minh được lợi ích.
-Các thay đổi cuối giảm CLS còn dưới 0.02 trên cả bốn trang. Không tiếp tục thay
+CLS cao nhất trong lượt cuối là 0.119; trang tìm kiếm vẫn cần ổn định font/layout. Không tiếp tục thay
 kiến trúc hoặc tối ưu vô hạn chỉ để tăng điểm lab trong đợt review này.
 
 Việc tiếp theo cần làm trước khi coi đạt mục tiêu: profile các long task và style/layout

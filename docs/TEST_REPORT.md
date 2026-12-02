@@ -69,6 +69,10 @@ artifact; không dùng force-click hoặc tắt kiểm tra độ ổn định đ
 Lượt CI đầu ở `8c27a28` có timeout khi WebKit/Linux bấm menu, trong khi cùng
 luồng chạy được cục bộ. Đã thêm chờ font/network, sửa nét icon bị flex co lại và
 bổ sung diagnostics; kết quả CI cuối xem [Draft PR #7](https://github.com/nguyenhonggiang2407/YangHomestay/pull/7).
+Artifact CI cho thấy nút hiển thị, font đã tải và không có lỗi tài nguyên. Triệu
+chứng khớp [regression WebKit 1.64.x trên Linux ít CPU](https://github.com/microsoft/playwright/issues/43426)
+khi có backdrop-filter. Theme 2.0 bỏ blur kế thừa trên header, badge, icon và nút
+hero; giữ kiểm tra click bình thường, không force-click hoặc bỏ qua WebKit.
 
 ## Giới hạn kiểm chứng
 

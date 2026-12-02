@@ -78,10 +78,10 @@ Mục tiêu 90/100 chưa được xác nhận.
 | UX và responsive | 14/15 | 24 trường hợp layout, dialog/focus ở ba engine |
 | Nghiệp vụ | 13/15 | 16 test Java/PostgreSQL, browser booking thật, 57 assertion PHP; thiếu PHP/Supabase end-to-end riêng |
 | Kiến trúc | 9/10 | Module riêng, cleanup, shared CSS; còn stylesheet nghiệp vụ cũ để giữ tương thích |
-| Hiệu năng | 4/10 | Performance 48–81, mục tiêu 90 chưa đạt; CLS <0.02 |
+| Hiệu năng | 6/10 | Performance 79–97, mục tiêu 90 chưa đạt ở mọi trang; xem số đo CLS trong báo cáo |
 | Bảo mật và kiểm thử | 4/5 | CSRF/ownership/RBAC/source guard; không thay thế kiểm toán bảo mật đầy đủ |
 | GitHub và portfolio | 4/5 | Tài liệu, ảnh/video và nhánh review; triển khai/pin còn giới hạn |
-| Tổng tự đánh giá | **81/100** | Tiếp tục review; không ghi là đã nghiệm thu 90/100 |
+| Tổng tự đánh giá | **83/100** | Tiếp tục review; không ghi là đã nghiệm thu 90/100 |
 
 ## Trạng thái triển khai và phần còn lại
 
