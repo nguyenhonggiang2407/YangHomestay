@@ -1,0 +1,276 @@
+{
+  "capturedAt": "2026-11-26T02:30:43.166Z",
+  "base": "http://127.0.0.1:18778/",
+  "note": "Real local Java/PostgreSQL API; no response fixtures. Frontend source selected by the local QA launcher.",
+  "pages": [
+    {
+      "page": "home-desktop",
+      "width": 1440,
+      "status": 200,
+      "heading": "Ở đúng gu,\nsống đúng chất Hà Nội.",
+      "overflow": false,
+      "images": [
+        {
+          "alt": "Phòng khách boutique ấm áp trong một căn homestay tại Hà Nội",
+          "loaded": true
+        },
+        {
+          "alt": "Cau Giay Business Apartment",
+          "loaded": true
+        },
+        {
+          "alt": "West Lake Sunset Studio",
+          "loaded": false
+        },
+        {
+          "alt": "West Lake Workcation Loft",
+          "loaded": false
+        },
+        {
+          "alt": "Truc Bach Lake View Studio",
+          "loaded": false
+        },
+        {
+          "alt": "Old Quarter Balcony Studio",
+          "loaded": true
+        },
+        {
+          "alt": "Hoan Kiem Couple Studio",
+          "loaded": true
+        },
+        {
+          "alt": "Hoàn Kiếm, Hà Nội",
+          "loaded": true
+        },
+        {
+          "alt": "Ba Đình, Hà Nội",
+          "loaded": true
+        },
+        {
+          "alt": "Tây Hồ, Hà Nội",
+          "loaded": true
+        },
+        {
+          "alt": "Đống Đa, Hà Nội",
+          "loaded": true
+        },
+        {
+          "alt": "Cầu Giấy, Hà Nội",
+          "loaded": true
+        },
+        {
+          "alt": "Hai người",
+          "loaded": true
+        },
+        {
+          "alt": "Bình yên",
+          "loaded": true
+        },
+        {
+          "alt": "Phố Cổ",
+          "loaded": true
+        },
+        {
+          "alt": "View thoáng",
+          "loaded": true
+        },
+        {
+          "alt": "Workcation",
+          "loaded": true
+        },
+        {
+          "alt": "Ẩm thực Hà Nội",
+          "loaded": true
+        },
+        {
+          "alt": "Những căn homestay YangHomestay giữa lòng Hà Nội",
+          "loaded": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "page": "home-mobile",
+      "width": 390,
+      "status": 200,
+      "heading": "Ở đúng gu,\nsống đúng chất Hà Nội.",
+      "overflow": false,
+      "images": [
+        {
+          "alt": "Phòng khách boutique ấm áp trong một căn homestay tại Hà Nội",
+          "loaded": true
+        },
+        {
+          "alt": "Cau Giay Business Apartment",
+          "loaded": true
+        },
+        {
+          "alt": "West Lake Sunset Studio",
+          "loaded": true
+        },
+        {
+          "alt": "West Lake Workcation Loft",
+          "loaded": true
+        },
+        {
+          "alt": "Truc Bach Lake View Studio",
+          "loaded": true
+        },
+        {
+          "alt": "Old Quarter Balcony Studio",
+          "loaded": true
+        },
+        {
+          "alt": "Hoan Kiem Couple Studio",
+          "loaded": true
+        },
+        {
+          "alt": "Hoàn Kiếm, Hà Nội",
+          "loaded": true
+        },
+        {
+          "alt": "Ba Đình, Hà Nội",
+          "loaded": true
+        },
+        {
+          "alt": "Tây Hồ, Hà Nội",
+          "loaded": true
+        },
+        {
+          "alt": "Đống Đa, Hà Nội",
+          "loaded": true
+        },
+        {
+          "alt": "Cầu Giấy, Hà Nội",
+          "loaded": true
+        },
+        {
+          "alt": "Hai người",
+          "loaded": true
+        },
+        {
+          "alt": "Bình yên",
+          "loaded": true
+        },
+        {
+          "alt": "Phố Cổ",
+          "loaded": true
+        },
+        {
+          "alt": "View thoáng",
+          "loaded": true
+        },
+        {
+          "alt": "Workcation",
+          "loaded": true
+        },
+        {
+          "alt": "Ẩm thực Hà Nội",
+          "loaded": true
+        },
+        {
+          "alt": "Những căn homestay YangHomestay giữa lòng Hà Nội",
+          "loaded": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "page": "search-desktop",
+      "width": 1440,
+      "status": 200,
+      "heading": "Homestay tại Hà Nội",
+      "overflow": false,
+      "images": [
+        {
+          "alt": "Dong Da Cozy Studio",
+          "loaded": true
+        },
+        {
+          "alt": "Cau Giay Modern Studio",
+          "loaded": true
+        },
+        {
+          "alt": "Cau Giay Corner Studio",
+          "loaded": true
+        },
+        {
+          "alt": "Old Quarter Balcony Studio",
+          "loaded": true
+        },
+        {
+          "alt": "Dong Da Urban Loft",
+          "loaded": true
+        },
+        {
+          "alt": "Hoan Kiem Couple Studio",
+          "loaded": true
+        },
+        {
+          "alt": "Hanoi Vintage Loft",
+          "loaded": true
+        },
+        {
+          "alt": "Truc Bach Balcony Room",
+          "loaded": true
+        },
+        {
+          "alt": "Truc Bach Lake View Studio",
+          "loaded": true
+        },
+        {
+          "alt": "Cau Giay Business Apartment",
+          "loaded": true
+        },
+        {
+          "alt": "Dong Da Garden Apartment",
+          "loaded": true
+        },
+        {
+          "alt": "West Lake Sunset Studio",
+          "loaded": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "page": "detail-desktop",
+      "width": 1440,
+      "status": 200,
+      "heading": "Old Quarter Balcony Studio",
+      "overflow": false,
+      "images": [
+        {
+          "alt": "Old Quarter Balcony Studio — Không gian sinh hoạt vintage",
+          "loaded": true
+        },
+        {
+          "alt": "",
+          "loaded": true
+        },
+        {
+          "alt": "",
+          "loaded": true
+        },
+        {
+          "alt": "",
+          "loaded": true
+        },
+        {
+          "alt": "",
+          "loaded": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "page": "yangmatch-desktop",
+      "width": 1440,
+      "status": 200,
+      "heading": "Tìm căn hợp gu của bạn",
+      "overflow": false,
+      "images": [],
+      "errors": []
+    }
+  ]
+}

@@ -11,16 +11,20 @@ RewriteRule ^customer/index\.html$ /customer/ [R=301,L,NE]
 RewriteRule ^(admin|manager|staff)/index\.html$ backend/portal.php?portal=$1 [L,QSA]
 
 # Production hardening: implementation, migration and diagnostic files are not web endpoints.
-RewriteRule ^(?:database|tools|\.vscode|\.sixth)(?:/|$) - [F,L,NC]
+RewriteRule ^(?:database|tools|docs|java-backend|target|\.git|\.github|\.vscode|\.sixth)(?:/|$) - [F,L,NC]
 RewriteRule ^backend/(?:tests|tools|diagnostics|legacy|logs)(?:/|$) - [F,L,NC]
 RewriteRule ^backend/config\.supabase\.(?:local|example)\.php$ - [F,L,NC]
 
 # Never serve credentials, logs, SQL dumps or project notes directly.
-<FilesMatch "(?i)^(?:\.env.*|config\.supabase\.local\.php)$|\.(?:log|sql|md|ps1|bat)$">
+<FilesMatch "(?i)^(?:\.env.*|\.git.*|config\.supabase\.local\.php)$|\.(?:log|sql|md|ps1|bat|java|class|jar|ya?ml|properties|ini|zip|tar|gz|7z)$">
     Require all denied
 </FilesMatch>
 
 # Reasonable cache policy for static assets; HTML stays revalidatable during deploys.
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml
+</IfModule>
+
 <IfModule mod_expires.c>
     ExpiresActive On
     ExpiresByType image/jpeg "access plus 30 days"
@@ -29,6 +33,7 @@ RewriteRule ^backend/config\.supabase\.(?:local|example)\.php$ - [F,L,NC]
     ExpiresByType image/svg+xml "access plus 30 days"
     ExpiresByType text/css "access plus 7 days"
     ExpiresByType application/javascript "access plus 7 days"
+    ExpiresByType font/woff2 "access plus 1 year"
 </IfModule>
 
 <IfModule mod_headers.c>

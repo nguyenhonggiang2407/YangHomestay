@@ -1,16 +1,31 @@
-# YangHomestay
+# YangHomestay 2.0
 
 Website tìm và đặt homestay tại Hà Nội, xây dựng bằng PHP, JavaScript thuần
-và Supabase PostgreSQL.
+và Supabase PostgreSQL. Bản nâng cấp bổ sung thiết kế editorial và animation
+theo hướng progressive enhancement, giữ các API và luồng đặt chỗ hiện có.
 
 [Mở bản demo](https://yanghomestay.helioho.st/) ·
 [Kiến trúc và đặt phòng](docs/architecture.md) ·
 [Cài đặt](#cài-đặt) · [Kết quả kiểm tra](docs/verification.md)
 
-Bản Spring Boot dùng lại giao diện khách cho luồng tìm căn, báo giá, đặt phòng và xem đơn. YangMatch gợi ý căn theo chuyến đi, còn lễ tân có lịch vận hành riêng để theo dõi và cập nhật đơn.
-Demo công khai ở trên chạy bản PHP. [Chạy bản Java với PostgreSQL](java-backend/README.md).
+Nhánh `feature/immersive-web-animation` là bản nâng cấp đang review, không tự
+merge vào `main`. [Design system](docs/DESIGN_SYSTEM.md) ·
+[Animation system](docs/ANIMATION_SYSTEM.md) · [Kiểm thử 2.0](docs/TEST_REPORT.md) ·
+[Lighthouse thực đo](docs/PERFORMANCE_REPORT.md) · [Phạm vi nâng cấp](docs/UPGRADE_REPORT.md).
 
-![Trang chủ ứng dụng đang chạy trên desktop](docs/screenshots/home-desktop.jpg)
+Bản Spring Boot dùng lại giao diện khách cho luồng tìm căn, báo giá, đặt phòng và xem đơn. YangMatch gợi ý căn theo chuyến đi, còn lễ tân có lịch vận hành riêng để theo dõi và cập nhật đơn.
+Demo HelioHost ở trên chạy bản PHP. [Chạy bản Java với PostgreSQL](java-backend/README.md).
+
+Ứng dụng [YangHomestay Android native Java](android-app/README.md) là MVP trên
+nhánh `feature/android-java-20261203`: tìm căn, bộ ảnh, yêu thích trong tài khoản,
+báo giá và gửi yêu cầu đặt chỗ. Có hai flavor kết nối riêng HelioHost hoặc Spring
+Boot demo; dữ liệu và tài khoản không đồng bộ giữa hai host. Mã Android đang review,
+không phải phần chạy trong website HelioHost.
+[Demo Java riêng](https://yanghomestay-java-demo.onrender.com/customer/) dùng nhánh
+phát hành riêng và dữ liệu tạm đặt lại khi khởi động; không dùng database của
+HelioHost. Không suy ra hai host có cùng commit giao diện.
+
+![Giao diện 2.0 chụp trên backend PostgreSQL thử riêng](docs/screenshots/immersive/after/home-desktop.png)
 
 Ảnh chụp từ ứng dụng đang chạy; ảnh căn trong ứng dụng là stock cho dữ liệu demo,
 không phải bằng chứng có phòng thật đang cho thuê. [Nguồn và phạm vi screenshot](docs/screenshots/README.md).
@@ -40,6 +55,46 @@ khi ghi booking và giá từng đêm. [Luồng chi tiết và giới hạn ki�
 | Database | Supabase PostgreSQL, REST và RPC |
 | Máy chủ | Apache, mod_rewrite |
 
+## Trải nghiệm 2.0
+
+- Hero reveal, text stagger, parallax và section reveal trên desktop dùng
+  GSAP/ScrollTrigger self-host; mobile dùng CSS nhẹ. Reduced motion và thiếu
+  thư viện vẫn dùng được; animation không chặn tải nội dung ban đầu.
+- WebP theo kích thước màn hình, ảnh ngoài viewport lazy-load, font Việt self-host.
+- Drawer bộ lọc trên mobile; kết quả cũ không ghi đè một lần tìm mới hơn.
+- Gallery với native dialog, bàn phím, vuốt, zoom và fullscreen khi trình duyệt hỗ trợ.
+- YangMatch: khu vực → ngân sách → người đi cùng → tiện nghi → gu ở → kết quả.
+  District lọc ở server trước ranking; giữ điểm sở thích `q1`–`q4` hiện có.
+- Booking có guard chống gửi lặp từ giao diện; trang kết quả chỉ thông báo thành
+  công sau khi API xác minh được đơn thuộc tài khoản đang đăng nhập.
+- Tài khoản và portal dùng cùng token màu, focus và feedback; giữ Session/CSRF/RBAC.
+
+YangMatch là bộ lọc/điểm sở thích, không phải mô hình AI. Ảnh và review hiển thị từ
+dữ liệu demo của API, không tạo rating hay số liệu marketing giả. Không có thanh toán thật.
+
+### Chạy kiểm thử giao diện trên dữ liệu thử
+
+JDK 17 và Maven phải có trong PATH; launcher chỉ bind loopback và tạo PostgreSQL
+thử riêng. Không sao chép cấu hình Supabase production vào môi trường này.
+
+```powershell
+./tools/start-local-preview.ps1
+```
+
+Trong terminal khác:
+
+```sh
+cd tests/browser
+npm ci
+npx playwright install chromium firefox webkit
+npm test
+npm run perf -- after
+```
+
+Kiểm tra Apache/PHP dùng launcher riêng [tools/start-php-preview.ps1](tools/start-php-preview.ps1).
+Các luồng PHP có đăng nhập và truy cập DB cần Supabase thử riêng; báo cáo phân
+biệt chúng với các luồng Java/PostgreSQL đã chạy thật. Không chạy test ghi trên host production.
+
 ## Đọc mã và bằng chứng kỹ thuật
 
 | Chủ đề | Điểm bắt đầu review |
@@ -50,7 +105,8 @@ khi ghi booking và giá từng đêm. [Luồng chi tiết và giới hạn ki�
 | Kiểm chứng | [Kết quả local và phạm vi chưa kiểm tra](docs/verification.md), [kịch bản test](docs/testing.md) |
 
 [GitHub Actions](https://github.com/nguyenhonggiang2407/YangHomestay/actions/workflows/ci.yml)
-kiểm tra cú pháp và chạy ba bộ test giá, khoảng ngày và phân quyền bằng dữ liệu cục bộ.
+kiểm tra cú pháp, giá, khoảng ngày, phân quyền và district bằng dữ liệu cục bộ;
+thêm integration Java/PostgreSQL và browser regression trên ba engine.
 Kiểm thử RPC đồng thời cần Supabase thử riêng. Kết quả và phạm vi kiểm chứng hosting
 được ghi trong [tài liệu kiểm chứng](docs/verification.md).
 
@@ -124,7 +180,7 @@ Dữ liệu căn và ảnh stock dùng cho demo, không đại diện cho phòng
 Dự án chưa tích hợp cổng thanh toán.
 
 <details>
-<summary>Tìm kiếm, chi tiết căn và giao diện điện thoại</summary>
+<summary>Ảnh giao diện trước nâng cấp để đối chiếu baseline</summary>
 
 ![Danh sách tìm kiếm theo số khách](docs/screenshots/search-desktop.jpg)
 

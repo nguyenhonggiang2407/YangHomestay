@@ -77,6 +77,12 @@
         <targetPath>static/assets</targetPath>
         <includes>
           <include>favicon.svg</include>
+          <include>css/**/*.css</include>
+          <include>js/**/*.js</include>
+          <include>js/vendor/NOTICE.txt</include>
+          <include>fonts/**/*.woff</include>
+          <include>fonts/**/*.woff2</include>
+          <include>fonts/*OFL.txt</include>
           <include>images/**/*.jpg</include>
           <include>images/**/*.png</include>
           <include>images/**/*.svg</include>

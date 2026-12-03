@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>YangHomestay | Homestay Hà Nội đúng gu của bạn</title>
+  <title>YangHomestay — Một góc Hà Nội, một cảm giác như nhà</title>
   <link rel="canonical" href="https://yanghomestay.helioho.st/customer/">
   <meta name="description" content="Khám phá và đặt homestay tại Hà Nội cùng YangHomestay. Tìm studio, căn hộ và những nơi ở phù hợp với gu của bạn.">
   <meta property="og:title" content="YangHomestay - Đặt Homestay Hà Nội">
@@ -13,33 +13,41 @@
   <meta property="og:image" content="https://yanghomestay.helioho.st/assets/images/homestays/hero-hanoi-boutique.jpg">
   <meta name="theme-color" content="#1F2923">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=20261126">
+
+  <link rel="stylesheet" href="../assets/css/fonts.css?v=20261126">
+  <link rel="stylesheet" href="../assets/css/tokens.css?v=20261126">
+  <link rel="stylesheet" href="../assets/css/immersive.css?v=20261126">
+  <link rel="stylesheet" href="../assets/css/motion.css?v=20261126">
+  <script type="module" src="../assets/js/animations/core.js?v=20261126"></script>
 </head>
 <body>
 
+  <a class="skip-link" href="#main-content">Bỏ qua điều hướng</a>
   <header class="site-header" id="site-header"></header>
+  <aside id="portfolio-demo-notice" class="portfolio-demo-notice" aria-label="Thông tin bản trải nghiệm">Bản trải nghiệm · Ảnh và dữ liệu dùng cho portfolio. Chỉ dùng thông tin thử; đơn đặt không phải giao dịch thật.</aside>
+  <main id="main-content">
 
   <!-- HERO -->
   <section class="hero" id="hero">
-    <img class="hero-bg" src="../assets/images/homestays/hero-hanoi-boutique.jpg" alt="Phòng khách boutique ấm áp trong một căn homestay tại Hà Nội" fetchpriority="high" onerror="this.onerror=null;this.src='../assets/images/homestays/fallback/unit-fallback.jpg'">
+    <picture><source type="image/webp" srcset="../assets/images/optimized/5a6ddc22ffb6-640.webp 640w, ../assets/images/optimized/5a6ddc22ffb6-1280.webp 1280w, ../assets/images/optimized/5a6ddc22ffb6-1920.webp 1800w" sizes="100vw"><img class="hero-bg" src="../assets/images/optimized/5a6ddc22ffb6-1280.webp" width="1920" height="1280" alt="Phòng khách boutique với ban công và cây xanh, ảnh stock dùng cho dữ liệu demo" fetchpriority="high" decoding="async"></picture>
     <div class="hero-overlay"></div>
     <div class="container hero-inner">
-      <span class="hero-kicker">HÀ NỘI · CURATED STAYS</span>
-      <h1>Ở đúng gu,<br><em>sống đúng chất Hà Nội.</em></h1>
-      <p class="sub">Những căn ở được tuyển chọn tại Phố Cổ, Hồ Tây, Ba Đình — rõ giá, đúng nhu cầu và dễ đặt cho từng kiểu chuyến đi.</p>
+      <div class="hero-edition">YANGHOMESTAY / HÀ NỘI, VIỆT NAM</div>
+      <h1><span>Tìm một nơi dừng chân.</span><span><em>Một cảm giác như nhà.</em></span></h1>
+      <p class="sub">Khám phá những không gian lưu trú độc đáo ngay giữa lòng Hà Nội. Chọn một căn ở, tìm một nhịp sống dành riêng cho bạn.</p>
       <div class="hero-ctas">
         <a class="btn btn-light btn-lg" href="#search">Khám phá homestay</a>
         <a class="btn btn-hero-ghost btn-lg" href="yangmatch.html">Tìm căn hợp gu <span aria-hidden="true">→</span></a>
       </div>
-      <div class="hero-proof" aria-label="Điểm nổi bật"><span><b>01</b> Vị trí dễ khám phá</span><span><b>02</b> Giá hiển thị rõ ràng</span><span><b>03</b> YangMatch gợi ý theo gu</span></div>
+
     </div>
+    <a class="hero-scroll" href="#search"><span aria-hidden="true"></span> CUỘN ĐỂ KHÁM PHÁ</a>
+    <div class="hero-caption">DISCOVER YOUR HOME<br>AWAY FROM HOME</div>
   </section>
 
   <!-- SEARCH -->
-  <div class="container">
+  <div class="search-shell"><div class="container">
     <form class="search-box" id="search" action="homestays.html" method="get">
       <div class="search-grid">
         <div class="search-field">
@@ -72,16 +80,18 @@
         <button type="submit" class="btn btn-primary btn-lg">Tìm kiếm</button>
       </div>
     </form>
-  </div>
+  </div></div>
 
   <!-- FEATURED -->
   <section class="section">
     <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">Được chọn lọc</span>
+      <div class="chapter-line"><span>01 / NHỮNG KHÔNG GIAN LƯU TRÚ</span></div>
+      <div class="collection-heading"><div class="section-head">
+        <span class="eyebrow">Ở lại một chút</span>
         <h2>Homestay nổi bật</h2>
-        <p class="lead">Những căn được khách yêu thích nhất — từ studio ban công giữa Phố Cổ đến căn hộ view hồ Tây.</p>
+        <p class="lead">Từ căn studio giữa Phố Cổ đến không gian ven Hồ Tây. Thông tin, sức chứa và giá lấy từ danh sách hiện có trong hệ thống.</p>
       </div>
+      <a href="homestays.html">Xem tất cả homestay ↗</a></div>
       <div class="grid grid-3" id="featured-units"></div>
     </div>
   </section>
@@ -113,8 +123,8 @@
   <!-- YANGMATCH FEATURE -->
   <section class="section yangmatch-feature">
     <div class="container yangmatch-feature-inner">
-      <div><span class="eyebrow">Tính năng riêng của YangHomestay</span><h2>Không biết chọn căn nào? <em>Để YangMatch hiểu gu của bạn.</em></h2><p class="lead">Bốn câu hỏi ngắn về người đi cùng, phong cách, tiện nghi và ngân sách. Kết quả được đối chiếu với dữ liệu căn, tiện nghi, phong cách và mức giá trong hệ thống.</p><a class="btn btn-accent btn-lg" href="yangmatch.html">Bắt đầu YangMatch →</a></div>
-      <div class="yangmatch-visual"><span class="match-chip">Cặp đôi</span><span class="match-chip">Ban công</span><span class="match-chip">Vintage Hà Nội</span><span class="match-chip">≤ 1,2 triệu/đêm</span><div class="match-result"><small>Gợi ý dành cho bạn</small><b>3 căn hợp gu nhất</b><span>Dựa trên sở thích & ngân sách</span></div></div>
+      <div><span class="eyebrow">Tính năng riêng của YangHomestay</span><h2>Không biết chọn căn nào? <em>Để YangMatch hiểu gu của bạn.</em></h2><p class="lead">Chọn khu vực, ngân sách, người đi cùng, tiện nghi và phong cách. Kết quả được đối chiếu với dữ liệu căn, tiện nghi, phong cách và mức giá trong hệ thống.</p><a class="btn btn-accent btn-lg" href="yangmatch.html">Bắt đầu YangMatch →</a></div>
+      <div class="yangmatch-visual"><span class="match-chip">Cặp đôi</span><span class="match-chip">Ban công</span><span class="match-chip">Vintage Hà Nội</span><span class="match-chip">≤ 1,2 triệu/đêm</span><div class="match-result"><small>Gợi ý dành cho bạn</small><b>Những căn đúng gu</b><span>Dựa trên sở thích & ngân sách</span></div></div>
     </div>
   </section>
 
@@ -162,7 +172,7 @@
       <div class="story-block">
         <div class="story-media"><img src="../assets/images/homestays/old-quarter-balcony-studio/cover.jpg" alt="Những căn homestay YangHomestay giữa lòng Hà Nội" loading="lazy" onerror="this.onerror=null;this.src='../assets/images/homestays/fallback/unit-fallback.jpg'"></div>
         <div class="story-text">
-        <span class="eyebrow">Câu chuyện thương hiệu</span>
+        <span class="eyebrow">Một nhịp Hà Nội của riêng bạn</span>
         <p>YangHomestay không chỉ giúp bạn tìm một nơi để ngủ.</p>
         <p>Chúng tôi giúp bạn tìm một góc Hà Nội phù hợp với cách bạn muốn trải nghiệm thành phố này.</p>
         <p>Một căn nhỏ giữa Phố Cổ. Một buổi chiều bên Hồ Tây. Một ban công ở Trúc Bạch. Hay một góc yên tĩnh để làm việc giữa lòng Hà Nội.</p>
@@ -176,16 +186,18 @@
   <section class="section section-tight">
     <div class="container text-center">
       <h2>Sẵn sàng tìm căn hợp gu?</h2>
-      <p class="lead" style="margin-bottom:20px">Trả lời 4 câu hỏi nhanh, YangMatch sẽ gợi ý căn phù hợp với bạn.</p>
+      <p class="lead" style="margin-bottom:20px">Chọn gu ở của bạn; YangMatch đối chiếu với dữ liệu căn và điều kiện chuyến đi.</p>
       <a class="btn btn-olive btn-lg" href="yangmatch.html">Tìm căn hợp gu →</a>
     </div>
   </section>
 
+  </main>
   <footer class="site-footer" id="site-footer"></footer>
 
-  <script src="js/config.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/ui.js"></script>
+  <script src="js/config.js?v=20261126"></script>
+  <script src="js/api.js?v=20261126"></script>
+  <script src="../assets/js/image-variants.js?v=20261126"></script>
+  <script src="js/ui.js?v=20261126"></script>
   <script>
     (function () {
       'use strict';
@@ -241,7 +253,7 @@
         document.getElementById('district-grid').innerHTML = DISTRICTS.map(function (d) {
           var img = window.assetUrl(d.image);
           return '<a class="district-card" href="homestays.html?district=' + encodeURIComponent(d.name) + '">' +
-                 '<div class="district-media"><img src="' + img + '" alt="' + UI.esc(d.name) + ', Hà Nội" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=window.assetUrl(\'assets/images/homestays/fallback/property-fallback.jpg\')">' +
+                 '<div class="district-media">' + UI.imageMarkup(d.image, d.name + ', Hà Nội', '(max-width:600px) 45vw, 20vw') +
                  '<span class="image-icon">' + UI.icon(d.icon) + '</span></div>' +
                  '<div class="district-body"><b>' + d.name + '</b><span>' + d.desc + '</span></div></a>';
         }).join('');
@@ -261,7 +273,7 @@
         document.getElementById('exp-grid').innerHTML = EXPERIENCES.map(function (e) {
           var img = window.assetUrl(e.image);
           return '<a class="exp-card" href="' + UI.esc(e.href) + '" data-type="' + UI.esc(e.type) + '" data-slug="' + UI.esc(e.slug) + '">' +
-                 '<div class="exp-media"><img src="' + img + '" alt="' + UI.esc(e.label) + '" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=window.assetUrl(\'assets/images/homestays/fallback/unit-fallback.jpg\')">' +
+                 '<div class="exp-media">' + UI.imageMarkup(e.image, e.label) +
                  '<span class="image-icon">' + UI.icon(e.icon) + '</span></div>' +
                  '<div class="exp-body"><b>' + e.label + '</b><span>' + UI.esc(e.sub) + '</span></div></a>';
         }).join('');

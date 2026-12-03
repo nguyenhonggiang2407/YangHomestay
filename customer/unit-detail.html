@@ -6,16 +6,22 @@
   <title>Chi tiết căn homestay - YangHomestay</title>
   <link rel="canonical" id="canonical-url" href="https://yanghomestay.helioho.st/customer/unit-detail.html">
   <meta name="description" content="Xem ảnh, tiện nghi, sức chứa, giá và tình trạng phòng của homestay tại Hà Nội.">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=20261126">
   <meta name="theme-color" content="#1F2923">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+
+  <link rel="stylesheet" href="../assets/css/fonts.css?v=20261126">
+  <link rel="stylesheet" href="../assets/css/tokens.css?v=20261126">
+  <link rel="stylesheet" href="../assets/css/immersive.css?v=20261126">
+  <link rel="stylesheet" href="../assets/css/motion.css?v=20261126">
+  <script type="module" src="../assets/js/animations/core.js?v=20261126"></script>
 </head>
 <body>
 
+  <a class="skip-link" href="#main-content">Bỏ qua điều hướng</a>
   <header class="site-header" id="site-header"></header>
+  <aside id="portfolio-demo-notice" class="portfolio-demo-notice" aria-label="Thông tin bản trải nghiệm">Bản trải nghiệm · Ảnh và dữ liệu dùng cho portfolio. Chỉ dùng thông tin thử; đơn đặt không phải giao dịch thật.</aside>
+  <main id="main-content">
 
   <section class="section-tight" id="app">
     <div class="container">
@@ -24,6 +30,7 @@
       <div class="layout">
         <div class="layout-main">
           <div class="detail-hero" id="hero-img"></div>
+          <p class="gallery-hint">Chọn ảnh bên dưới hoặc mở bộ ảnh để xem toàn màn hình.</p>
           <div class="gallery-caption" id="hero-caption" aria-live="polite"></div>
           <div class="gallery-thumbs" id="thumbs"></div>
 
@@ -63,6 +70,7 @@
         <!-- BOOKING CARD -->
         <aside>
           <div class="booking-card">
+            <div class="booking-steps">01 Chọn ngày · 02 Xem giá · 03 Gửi yêu cầu</div>
             <div class="price-line">
               <b id="bk-price">—</b>
               <span style="color:var(--earth-light)">/ đêm</span>
@@ -108,11 +116,13 @@
     </div>
   </section>
 
+  </main>
   <footer class="site-footer" id="site-footer"></footer>
 
-  <script src="js/config.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/ui.js"></script>
+  <script src="js/config.js?v=20261126"></script>
+  <script src="js/api.js?v=20261126"></script>
+  <script src="../assets/js/image-variants.js?v=20261126"></script>
+  <script src="js/ui.js?v=20261126"></script>
   <script>
     (function () {
       'use strict';
@@ -156,17 +166,17 @@
           : '<span style="color:var(--earth-light)">Chưa có đánh giá</span>';
 
         var gallery = u.gallery && u.gallery.length ? u.gallery : [{ image_url: 'assets/images/homestays/fallback/unit-fallback.jpg', caption: u.name }];
-        document.getElementById('hero-img').innerHTML = '<img src="' + UI.esc(window.assetUrl(gallery[0].image_url)) + '" alt="' + UI.esc(gallery[0].caption || u.name) + '" onerror="this.src=window.assetUrl(\'assets/images/homestays/fallback/unit-fallback.jpg\')">';
+        document.getElementById('hero-img').innerHTML = UI.imageMarkup(gallery[0].image_url, gallery[0].caption || u.name, '(max-width:900px) 100vw, 65vw', true);
         document.getElementById('hero-caption').textContent = gallery[0].caption || u.name;
-        document.getElementById('thumbs').innerHTML = gallery.slice(0, 6).map(function (g, i) {
+        document.getElementById('thumbs').innerHTML = gallery.map(function (g, i) {
           var caption = g.caption || u.name;
           return '<button type="button" class="thumb-btn' + (i === 0 ? ' active' : '') + '" data-img="' + UI.esc(window.assetUrl(g.image_url)) + '" data-caption="' + UI.esc(caption) + '" aria-label="Xem ảnh: ' + UI.esc(caption) + '">' +
-            '<img src="' + UI.esc(window.assetUrl(g.image_url)) + '" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=window.assetUrl(\'assets/images/homestays/fallback/unit-fallback.jpg\')"></button>';
+            UI.imageMarkup(g.image_url, '', '110px') + '</button>';
         }).join('');
         document.querySelectorAll('#thumbs .thumb-btn').forEach(function (t) {
           t.addEventListener('click', function () {
             var caption = t.getAttribute('data-caption') || u.name;
-            document.getElementById('hero-img').innerHTML = '<img src="' + UI.esc(t.getAttribute('data-img')) + '" alt="' + UI.esc(caption) + '" onerror="this.onerror=null;this.src=window.assetUrl(\'assets/images/homestays/fallback/unit-fallback.jpg\')">';
+            document.getElementById('hero-img').innerHTML = UI.imageMarkup(t.getAttribute('data-img'), caption, '(max-width:900px) 100vw, 65vw', true);
             document.getElementById('hero-caption').textContent = caption;
             document.querySelectorAll('#thumbs .thumb-btn').forEach(function (x) { x.classList.remove('active'); });
             t.classList.add('active');
@@ -367,7 +377,9 @@
         });
       }
 
+      var bookingSubmitting = false;
       document.getElementById('bk-submit').addEventListener('click', function () {
+        if (bookingSubmitting) return;
         var btn = this;
         var ci = document.getElementById('bk-checkin').value;
         var co = document.getElementById('bk-checkout').value;
@@ -377,6 +389,8 @@
         if (dateError) { UI.toast(dateError, 'error'); return; }
         if (!bookingReady || !quote) { UI.toast('Vui lòng chờ hệ thống xác nhận phòng trống và tổng giá.', 'error'); return; }
 
+        bookingSubmitting = true;
+        btn.disabled = true;
         UI.checkAuth().then(function (c) {
           if (!c) {
             location.href = 'login.html?next=' + encodeURIComponent(location.pathname.split('/').pop() + '?id=' + unitId);
@@ -394,11 +408,13 @@
                 location.href = 'booking-success.html?ref=' + encodeURIComponent((b && (b.booking_reference || b.reference)) || '') + '&id=' + (b && b.id || '');
               }, 700);
             } else {
+              bookingSubmitting = false;
               setBookingReady(false, j._status === 409 ? 'Ngày vừa hết phòng — kiểm tra lại' : 'Kiểm tra lại phòng trống');
               UI.handleError(j);
               refreshQuote();
             }
           }).catch(function () {
+            bookingSubmitting = false;
             setBookingReady(false, 'Kiểm tra lại phòng trống');
             UI.toast('Không kết nối được máy chủ', 'error');
             refreshQuote();

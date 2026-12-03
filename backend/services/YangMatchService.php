@@ -29,6 +29,7 @@ final class YangMatchService
 
     private const COMPANION_TAGS = ['solo', 'couple', 'friends', 'family', 'business'];
     private const STYLE_TAGS = ['quiet', 'romantic', 'vintage', 'modern'];
+    private const DISTRICTS = ['Hoàn Kiếm', 'Ba Đình', 'Tây Hồ', 'Đống Đa', 'Cầu Giấy'];
 
     public function __construct()
     {
@@ -37,6 +38,14 @@ final class YangMatchService
 
     public function match(array $answers, int $limit = 3): array
     {
+        $district = $answers['district'] ?? '';
+        if (!is_string($district)) {
+            return ['success' => false, 'message' => 'Khu vực không hợp lệ.', 'status' => 422];
+        }
+        $district = trim($district);
+        if ($district !== '' && !in_array($district, self::DISTRICTS, true)) {
+            return ['success' => false, 'message' => 'Khu vực không hợp lệ.', 'status' => 422];
+        }
         $companion = Pg::whitelist($answers['q1'] ?? null, self::COMPANION_TAGS, 'couple');
         $style     = Pg::whitelist($answers['q2'] ?? null, ['quiet', 'romantic', 'vintage', 'modern', 'vibrant', 'nature'], 'quiet');
         $amenityCodes = array_values(array_intersect(
@@ -99,7 +108,8 @@ final class YangMatchService
 
         $props = $this->db->select('properties', [
             'select'  => 'id,name,slug,district',
-            'filters' => Pg::eqStr('status', 'active'),
+            'filters' => Pg::eqStr('status', 'active')
+                . ($district !== '' ? '&' . Pg::eqStr('district', $district) : ''),
             'limit'   => 50,
         ]);
         if (!$props['ok']) {
@@ -258,6 +268,7 @@ final class YangMatchService
                     'q2' => $style,
                     'q3' => $amenityCodes,
                     'q4' => $budget,
+                    'district' => $district,
                     'minimum_guests' => $minimumGuests,
                 ],
                 'matches' => array_slice($results, 0, $limit),

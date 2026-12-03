@@ -140,6 +140,7 @@
         return null;
       }
       authLoaded = true;
+      if (j.ephemeral_demo === true) injectDemoNotice();
       customer = j.authenticated ? (j.data || null) : null;
       return customer;
     }).catch(function () {
@@ -153,6 +154,20 @@
   function clearAuthCache() { customer = null; authLoaded = false; }
 
   /* ── Layout injection ── */
+  function injectDemoNotice() {
+    var message = 'Bản trải nghiệm · Dữ liệu mẫu được đặt lại khi máy chủ khởi động. Chỉ dùng thông tin giả; đơn đặt không phải giao dịch thật.';
+    var existing = document.getElementById('portfolio-demo-notice');
+    if (existing) { existing.textContent = message; return; }
+    var notice = document.createElement('aside');
+    notice.id = 'portfolio-demo-notice';
+    notice.className = 'portfolio-demo-notice';
+    notice.setAttribute('aria-label', 'Thông tin bản trải nghiệm');
+    notice.textContent = message;
+    var header = document.getElementById('site-header');
+    if (header) header.insertAdjacentElement('afterend', notice);
+    else document.body.prepend(notice);
+  }
+
   function injectHeader() {
     var el = document.getElementById('site-header');
     if (!el) return;
@@ -161,7 +176,7 @@
     el.innerHTML =
       '<div class="container header-inner">' +
       '  <a class="brand" href="./" aria-label="YangHomestay - Trang chủ">' +
-      '    <span class="brand-mark">Y</span><span class="brand-copy">YangHomestay<small>Hà Nội · Boutique stays</small></span>' +
+      '    <span class="brand-mark" aria-hidden="true">Y</span><span class="brand-copy">YangHomestay<small aria-hidden="true">Hà Nội · Boutique stays</small></span>' +
       '  </a>' +
       '  <nav class="nav" id="main-nav" aria-label="Điều hướng chính">' +
       '    <a href="./#districts" class="nav-discover">Khám phá</a>' +
@@ -178,11 +193,24 @@
     var hamburger = document.getElementById('hamburger');
     var nav = document.getElementById('main-nav');
     if (hamburger && nav) {
+      hamburger.setAttribute('aria-controls', 'main-nav');
+      function closeMenu(restore) {
+        nav.classList.remove('open'); hamburger.classList.remove('open');
+        hamburger.setAttribute('aria-expanded', 'false'); hamburger.setAttribute('aria-label', 'Mở menu');
+        if (restore) hamburger.focus();
+      }
       hamburger.addEventListener('click', function () {
-        var opened = nav.classList.toggle('open');
-        hamburger.classList.toggle('open', opened);
-        hamburger.setAttribute('aria-expanded', opened ? 'true' : 'false');
+        var opened = !nav.classList.contains('open');
+        nav.classList.toggle('open', opened); hamburger.classList.toggle('open', opened);
+        hamburger.setAttribute('aria-expanded', String(opened));
+        hamburger.setAttribute('aria-label', opened ? 'Đóng menu' : 'Mở menu');
+        if (opened) { var firstLink = nav.querySelector('a'); if (firstLink) firstLink.focus(); }
       });
+      nav.addEventListener('click', function (event) { if (event.target.closest('a')) closeMenu(false); });
+      el.addEventListener('keydown', function (event) { if (event.key === 'Escape') closeMenu(true); });
+      document.addEventListener('click', function (event) { if (!el.contains(event.target)) closeMenu(false); });
+      var desktopNav = matchMedia('(min-width:901px)');
+      desktopNav.addEventListener('change', function () { if (desktopNav.matches) closeMenu(false); });
     }
 
     var userEl = document.getElementById('nav-user');
@@ -211,9 +239,9 @@
       '<div class="footer-grid">' +
       '<div class="footer-brand"><a class="brand" href="./" style="color:#fff"><span class="brand-mark">Y</span><span>YangHomestay</span></a>' +
       '<p>Khám phá Hà Nội theo cách của bạn — những căn ở được chọn lọc cho từng nhịp sống.</p><span class="footer-note">Hà Nội · Việt Nam</span></div>' +
-      '<div><h4>Khám phá</h4><ul><li><a href="homestays.html">Homestay</a></li><li><a href="./#districts">Khu vực</a></li><li><a href="yangmatch.html">YangMatch</a></li><li><a href="./#experiences">Trải nghiệm Hà Nội</a></li></ul></div>' +
-      '<div><h4>Hỗ trợ</h4><ul><li><a href="contact.html">Liên hệ</a></li><li><a href="bookings.html">Đơn đặt của tôi</a></li><li><a href="favorites.html">Yêu thích</a></li><li><a href="contact.html#faq">Câu hỏi thường gặp</a></li></ul></div>' +
-      '<div><h4>YangHomestay</h4><ul><li><a href="./#story">Về chúng tôi</a></li><li><a href="./#reviews">Đánh giá</a></li><li><a href="contact.html">Điều khoản & hỗ trợ</a></li><li><a href="contact.html">Quyền riêng tư</a></li></ul></div>' +
+      '<div><h2>Khám phá</h2><ul><li><a href="homestays.html">Homestay</a></li><li><a href="./#districts">Khu vực</a></li><li><a href="yangmatch.html">YangMatch</a></li><li><a href="./#experiences">Trải nghiệm Hà Nội</a></li></ul></div>' +
+      '<div><h2>Hỗ trợ</h2><ul><li><a href="contact.html">Liên hệ</a></li><li><a href="bookings.html">Đơn đặt của tôi</a></li><li><a href="favorites.html">Yêu thích</a></li><li><a href="contact.html#faq">Câu hỏi thường gặp</a></li></ul></div>' +
+      '<div><h2>YangHomestay</h2><ul><li><a href="./#story">Về chúng tôi</a></li><li><a href="./#reviews">Đánh giá</a></li><li><a href="contact.html">Điều khoản & hỗ trợ</a></li><li><a href="contact.html">Quyền riêng tư</a></li></ul></div>' +
       '</div><div class="footer-bottom"><span>© ' + new Date().getFullYear() + ' YangHomestay</span><span>Ở đúng gu, sống đúng chất Hà Nội.</span></div></div>';
   }
 
@@ -228,6 +256,16 @@
     return msg;
   }
 
+  function imageMarkup(path, alt, sizes, eager) {
+    var key = String(path || '').replace(/^\.\.\//, '').replace(/^\//, '');
+    var variants = (window.YangImageVariants || {})[key];
+    var fallback = window.assetUrl(key || 'assets/images/homestays/fallback/unit-fallback.jpg');
+    var attrs = ' alt="' + esc(alt || '') + '" decoding="async" ' + (eager ? 'fetchpriority="high"' : 'loading="lazy"');
+    if (!variants || !variants.length) return '<img src="' + esc(fallback) + '"' + attrs + '>';
+    var srcset = variants.map(function (v) { return window.assetUrl(v.path) + ' ' + v.width + 'w'; }).join(', ');
+    return '<picture><source type="image/webp" srcset="' + esc(srcset) + '" sizes="' + esc(sizes || '(max-width:600px) 100vw, 33vw') + '"><img src="' + esc(fallback) + '"' + attrs + '></picture>';
+  }
+
   /* ── Card renderers ── */
   function unitCard(u) {
     var img = u.cover_image && u.cover_image.image_url ? window.assetUrl(u.cover_image.image_url) : window.assetUrl('assets/images/homestays/fallback/unit-fallback.jpg');
@@ -239,8 +277,8 @@
       ? icon('star','star-icon') + '<strong>' + rating.toFixed(1) + '</strong><span>· ' + reviews + ' đánh giá</span>'
       : icon('star','star-icon') + '<span>Mới trên YangHomestay</span>';
     return '<article class="card stay-card">' +
-      '<a class="card-media" href="unit-detail.html?id=' + u.id + '" aria-label="Xem ' + esc(u.name) + '">' +
-      '<span class="badge">' + badgeText + '</span><img src="' + esc(img) + '" alt="' + esc(u.name) + '" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=window.assetUrl(\'assets/images/homestays/fallback/unit-fallback.jpg\')"></a>' +
+      '<a class="card-media" href="unit-detail.html?id=' + u.id + '" aria-label="' + badgeText + ' — Xem ' + esc(u.name) + '">' +
+      '<span class="badge">' + badgeText + '</span>' + imageMarkup(u.cover_image && u.cover_image.image_url, u.name) + '</a>' +
       '<button class="heart-btn" data-unit="' + u.id + '" aria-label="Thêm vào yêu thích" title="Yêu thích">' + icon('heart') + '</button>' +
       '<div class="card-body">' +
       '<div class="card-topline"><span class="card-loc">' + icon('map') + district + ', Hà Nội</span><span class="card-rating">' + ratingHtml + '</span></div>' +
@@ -294,6 +332,6 @@
     setCustomer: setCustomer, clearAuthCache: clearAuthCache,
     injectHeader: injectHeader, injectFooter: injectFooter,
     handleError: handleError, icon: icon, unitCard: unitCard, propertyCard: propertyCard,
-    skeletonCard: skeletonCard
+    skeletonCard: skeletonCard, imageMarkup: imageMarkup
   };
 })();

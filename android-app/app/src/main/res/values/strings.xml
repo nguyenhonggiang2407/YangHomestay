@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">YangHomestay</string>
+    <string name="date_choice">%1$s: %2$s</string>
+</resources>

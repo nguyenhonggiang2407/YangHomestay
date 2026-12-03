@@ -1,0 +1,17 @@
+/* YangHomestay 2.0: shared public design tokens. */
+:root {
+  --bg:#f6f3eb; --surface:#fff; --surface-alt:#eeeadf; --surface-deep:#ded5c5;
+  --primary:#183c32; --primary-dark:#102a23; --primary-light:#577267;
+  --text:#171c19; --text-soft:#596159; --muted:#62685e;
+  --border:#d7d6ca; --border-soft:#e7e4da; --gold:#b69b68; --terracotta:#183c32;
+  --success:#285840; --danger:#a3342e; --warn:#765815;
+  --cream:var(--surface-alt); --cream-deep:var(--surface-deep); --warm-white:var(--surface);
+  --earth:var(--primary-light); --earth-dark:var(--primary); --earth-light:var(--text-soft);
+  --olive:var(--primary); --olive-dark:var(--primary-dark); --charcoal:var(--text); --charcoal-soft:var(--text-soft);
+  --line:var(--border); --line-soft:var(--border-soft);
+  --font-serif:'Lora',Georgia,serif; --font-sans:'Be Vietnam Pro','Segoe UI',sans-serif;
+  --radius-sm:3px; --radius:6px; --radius-lg:8px;
+  --shadow-sm:0 2px 8px #171c1908; --shadow:0 12px 35px #171c1910; --shadow-lg:0 22px 70px #171c1924;
+  --motion-fast:180ms; --motion-component:360ms; --motion-section:700ms; --motion-cinema:1000ms;
+  --ease-out:cubic-bezier(.22,1,.36,1); --header-h:80px;
+}

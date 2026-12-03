@@ -22,6 +22,8 @@ class YangMatchService {
       Map.of("solo", 1, "couple", 2, "friends", 3, "family", 3, "business", 1);
   private static final Set<String> STYLES =
       Set.of("quiet", "romantic", "vintage", "modern", "vibrant", "nature");
+  private static final Set<String> DISTRICTS =
+      Set.of("Hoàn Kiếm", "Ba Đình", "Tây Hồ", "Đống Đa", "Cầu Giấy");
   private static final Set<String> AMENITIES = Set.of(
       "bathtub", "balcony", "lake_view", "kitchen", "smart_tv", "workspace",
       "washing_machine", "elevator", "parking");
@@ -59,6 +61,7 @@ class YangMatchService {
 
   @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
   public Object match(Map<String, Object> input) {
+    String district = district(input.get("district"));
     String companion = choice(input.get("q1"), MINIMUM_GUESTS.keySet(), "couple", "Người đi cùng");
     String style = choice(input.get("q2"), STYLES, "quiet", "Phong cách");
     List<String> amenities = amenities(input.get("q3"));
@@ -74,6 +77,10 @@ class YangMatchService {
     List<Object> arguments = new ArrayList<>();
     arguments.add(guests);
     String sql = CANDIDATES;
+    if (!district.isEmpty()) {
+      sql += " and p.district = ?";
+      arguments.add(district);
+    }
     if (stay != null) {
       sql += " and public.is_unit_available(u.id, ?, ?)";
       arguments.add(stay.checkIn());
@@ -102,6 +109,7 @@ class YangMatchService {
     answers.put("q2", style);
     answers.put("q3", amenities);
     answers.put("q4", budget);
+    answers.put("district", district);
     answers.put("minimum_guests", minimumGuests);
     answers.put("guests", guests);
     if (stay != null) {
@@ -169,6 +177,15 @@ class YangMatchService {
     result.put("reasons", match.reasons());
     if (match.quote() != null) result.put("quote", match.quote());
     return result;
+  }
+
+  private static String district(Object value) {
+    if (value == null) return "";
+    if (value instanceof String text) {
+      String selected = text.trim();
+      if (selected.isEmpty() || DISTRICTS.contains(selected)) return selected;
+    }
+    throw new ApiProblem(422, "Khu vực không hợp lệ.");
   }
 
   private static String choice(Object value, Set<String> allowed, String fallback, String field) {
