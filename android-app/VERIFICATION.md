@@ -28,7 +28,21 @@ Lệnh:
 ```
 
 Hai APK debug được build; chữ ký được kiểm tra bằng `apksigner verify`.
-SHA-256 ghi ở gói APK bàn giao. Không khẳng định đã chạy emulator/máy thật.
+SHA-256 ghi ở gói APK bàn giao. Phần emulator được ghi riêng bên dưới; chưa chạy máy thật.
+
+## Demo Android 15 emulator
+
+Sau khi phát hành APK 0.1.0, đã cài đúng APK `helio` lên Android 15/API35,
+màn hình 720×1440, 2 CPU và RAM 1536 MiB. Không thay đổi cấu hình hệ thống hay
+database trên hosting để chạy demo này.
+
+- Mở ứng dụng qua launcher; danh sách lấy được ảnh, tên, khu vực và giá từ API.
+- Mở chi tiết `Cau Giay Modern Studio`, hiển thị tên, khu vực và bộ ảnh.
+- Chỉ kiểm tra luồng guest đọc dữ liệu; không đăng nhập, lưu yêu thích hay tạo đơn
+  trên production. Không suy ra authenticated booking E2E đã được nghiệm thu.
+- Ảnh dưới đây do nút screenshot của Android Emulator chụp, không phải mockup.
+
+<img src="../docs/screenshots/android/emulator-guest-detail-20261203.png" width="320" alt="Ứng dụng native Java YangHomestay hiển thị chi tiết căn từ HelioHost trên Android 15 emulator" />
 
 ## Kiểm tra backend hiện có
 

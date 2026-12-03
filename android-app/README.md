@@ -70,4 +70,6 @@ Bản đầu chưa có đăng ký native, trẻ em, hủy đơn, thông báo đ�
 chế độ offline hoặc lưu phiên sau khi tắt app. Ảnh căn là stock được khai báo trong
 repository gốc, không phải bằng chứng có phòng thật. Giữ nguồn ảnh ở
 [Nguồn ảnh](../docs/image-sources.md). Khả năng dùng backend Java được kiểm tra
-theo cùng contract; trạng thái chạy trên máy thật/emulator phải ghi riêng khi nghiệm thu.
+theo cùng contract. APK `helio` đã được mở trên Android 15 emulator để xem danh sách,
+ảnh và chi tiết từ API HelioHost. [Ảnh chụp và phạm vi kiểm tra](VERIFICATION.md#demo-android-15-emulator).
+Luồng đăng nhập/đặt/hủy trên thiết bị và kiểm tra máy thật vẫn cần nghiệm thu riêng.
