@@ -20,6 +20,7 @@ HelioHost. Ảnh stock và đánh giá trong seed không đại diện giao dị
 | PHP: ngày, overlap và trạng thái chặn lịch | 16 assertion đạt |
 | PHP: phân quyền nội bộ | 14 assertion đạt |
 | PHP: district không hợp lệ | 4 assertion đạt trước truy cập database |
+| PHP HTTP transport | GET → POST → GET đúng method/path/body/header; count/header không rò sang response sau; cả ba dùng một TCP connection |
 | Java/Spring Boot + PostgreSQL | 16 test đạt, không lỗi hoặc bỏ qua |
 | JavaScript ngoài và inline trong HTML | 31 script hợp lệ bằng `tools/check-browser-syntax.mjs` |
 | Cú pháp PHP | 49 file hợp lệ bằng `php -l` |
@@ -45,6 +46,12 @@ district lọc trước top 3; district rỗng giữ tương thích và dữ li�
 Xem trực tiếp `BookingFlowTest.java` để xác định từng assertion.
 
 ## Cách chạy lại
+
+Kiểm tra transport không truy cập Supabase thật và không nạp cấu hình riêng:
+
+```sh
+python backend/tests/run-supabase-transport.py
+```
 
 ```powershell
 ./tools/start-local-preview.ps1

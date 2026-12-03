@@ -1,5 +1,14 @@
 # Lịch sử thay đổi
 
+## 2026-12-03 — kết nối HTTP cho PHP hosting
+
+- Tái sử dụng cURL handle trong một request PHP để giữ DNS/TLS/HTTP connection;
+  reset toàn bộ option trước mỗi lần gọi, giữ SSL verification và timeout.
+- Bỏ `curl_close` mỗi lần gọi, tương thích PHP 8.5; không đổi query, quyền hoặc dữ liệu.
+- Thêm kiểm thử HTTP/1.1 loopback cho GET → POST → GET, request/response isolation
+  và xác minh cả ba lần gọi dùng đúng một TCP connection.
+- Gói ZIP dùng mốc build thay vì timestamp mặc định 1980 cho tệp triển khai.
+
 ## 2026-12-02 — YangHomestay 2.0 (nhánh review)
 
 - Thêm design token Forest Green/Warm Cream, font Việt self-host và responsive WebP.

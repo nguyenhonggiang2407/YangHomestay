@@ -67,10 +67,13 @@ def main():
         "builtAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
     entries["release.json"] = (json.dumps(release, indent=2) + "\n").encode("utf-8")
+    # Preserve a real revision time rather than ZIP's default 1980 timestamp.
+    # PHP hosts may use modification times when revalidating cached bytecode.
+    archive_time = datetime.fromisoformat(release["builtAt"]).timetuple()[:6]
     output.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(output, "x", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
         for name, data in sorted(entries.items()):
-            entry = zipfile.ZipInfo(name)
+            entry = zipfile.ZipInfo(name, date_time=archive_time)
             entry.create_system = 3
             entry.external_attr = 0o100644 << 16
             entry.compress_type = zipfile.ZIP_DEFLATED
