@@ -91,9 +91,23 @@ export SERVER_TOMCAT_MAX_CONNECTIONS=150
 export SERVER_SHUTDOWN=graceful
 export SPRING_LIFECYCLE_TIMEOUT_PER_SHUTDOWN_PHASE=10s
 echo 'Starting disposable YangHomestay demo. Data resets on every server start.'
+# CLI properties take precedence over incoming Spring environment/JSON settings.
+# Both Spring's datasource and any Flyway connection stay on this private database.
 java -Xms64m -Xmx224m -Xss256k -XX:MaxMetaspaceSize=96m \
   -XX:ReservedCodeCacheSize=32m -XX:+UseSerialGC -XX:ActiveProcessorCount=2 \
-  -XX:+ExitOnOutOfMemoryError -jar /app/yanghomestay.jar &
+  -XX:+ExitOnOutOfMemoryError -jar /app/yanghomestay.jar \
+  --spring.datasource.url="$YANGHOMESTAY_DB_URL" \
+  --spring.datasource.username="$YANGHOMESTAY_DB_USER" \
+  --spring.datasource.password="$YANGHOMESTAY_DB_PASSWORD" \
+  --spring.datasource.driver-class-name=org.postgresql.Driver \
+  --spring.datasource.hikari.jdbc-url="$YANGHOMESTAY_DB_URL" \
+  --spring.datasource.hikari.username="$YANGHOMESTAY_DB_USER" \
+  --spring.datasource.hikari.password="$YANGHOMESTAY_DB_PASSWORD" \
+  --spring.datasource.hikari.driver-class-name=org.postgresql.Driver \
+  --spring.flyway.url="$YANGHOMESTAY_DB_URL" \
+  --spring.flyway.user="$YANGHOMESTAY_DB_USER" \
+  --spring.flyway.password="$YANGHOMESTAY_DB_PASSWORD" \
+  --spring.flyway.driver-class-name=org.postgresql.Driver &
 JAVA_PID=$!
 
 # Failure of either process takes the whole workload down for host recovery.

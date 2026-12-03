@@ -16,6 +16,12 @@
 !customer/js/**
 !assets/
 !assets/favicon.svg
+!assets/css/
+!assets/css/**
+!assets/js/
+!assets/js/**
+!assets/fonts/
+!assets/fonts/**
 !assets/images/
 !assets/images/**
 !database/

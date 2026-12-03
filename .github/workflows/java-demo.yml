@@ -2,7 +2,7 @@ name: Disposable Java demo container
 
 on:
   push:
-    branches: [deploy/java-portfolio-demo-2026-11-19]
+    branches: [deploy/java-portfolio-demo-2026-11-19, deploy/sync-java-demo-20261203]
   pull_request:
   workflow_dispatch:
 
@@ -19,6 +19,8 @@ jobs:
           persist-credentials: false
       - name: Validate startup scripts
         run: bash -n java-backend/docker/start-demo.sh java-backend/db/init-demo.sh
+      - name: Validate container smoke scripts
+        run: python3 -m py_compile java-backend/docker/smoke-demo.py java-backend/docker/verify-public-assets.py
       - name: Build disposable Java and PostgreSQL image
         run: docker build --pull -f Dockerfile.demo -t yanghomestay:demo .
       - name: Verify runtime within the Free instance memory limit
@@ -27,8 +29,14 @@ jobs:
           docker run -d --name yanghomestay-demo --memory=512m --cpus=1 \
             -e YANGHOMESTAY_SECURE_COOKIE=false \
             -e YANGHOMESTAY_RECEPTION_ENABLED=true \
+            -e SPRING_DATASOURCE_URL=jdbc:postgresql://unused-datasource.invalid:5432/never \
+            -e SPRING_DATASOURCE_USERNAME=unused-dummy \
+            -e SPRING_DATASOURCE_PASSWORD=unused-dummy \
+            -e SPRING_DATASOURCE_DRIVER_CLASS_NAME=invalid.UnusedDriver \
+            -e 'SPRING_APPLICATION_JSON={"spring":{"datasource":{"url":"jdbc:postgresql://unused-json.invalid:5432/never","username":"unused-json","password":"unused-json","driver-class-name":"invalid.UnusedDriver","hikari":{"jdbc-url":"jdbc:postgresql://unused-hikari.invalid:5432/never","username":"unused-json","password":"unused-json","driver-class-name":"invalid.UnusedDriver"}},"flyway":{"url":"jdbc:postgresql://unused-flyway.invalid:5432/never","user":"unused-json","password":"unused-json","driver-class-name":"invalid.UnusedDriver"}}}' \
             -p 127.0.0.1:18080:10000 yanghomestay:demo
           python3 java-backend/docker/smoke-demo.py
+          python3 java-backend/docker/verify-public-assets.py
           test "$(docker exec yanghomestay-demo id -u)" != 0
           docker exec -i yanghomestay-demo bash <<'SH'
             set -euo pipefail
