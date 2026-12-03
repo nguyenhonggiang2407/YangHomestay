@@ -22,7 +22,7 @@ jobs:
             android-app/**/*.gradle
             android-app/gradle/wrapper/gradle-wrapper.properties
       - name: Ensure SDK platform and build tools
-        run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0' >/dev/null
+        run: bash tools/setup-android-ci.sh
       - name: Test, lint, and build both demo APKs
         working-directory: android-app
         run: bash ./gradlew testHelioDebugUnitTest lintHelioDebug assembleHelioDebug assembleJavaDemoDebug --no-daemon --console plain
