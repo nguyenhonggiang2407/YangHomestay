@@ -15,6 +15,12 @@ merge vào `main`. [Design system](docs/DESIGN_SYSTEM.md) ·
 
 Bản Spring Boot dùng lại giao diện khách cho luồng tìm căn, báo giá, đặt phòng và xem đơn. YangMatch gợi ý căn theo chuyến đi, còn lễ tân có lịch vận hành riêng để theo dõi và cập nhật đơn.
 Demo HelioHost ở trên chạy bản PHP. [Chạy bản Java với PostgreSQL](java-backend/README.md).
+
+Ứng dụng [YangHomestay Android native Java](android-app/README.md) là MVP trên
+nhánh `feature/android-java-20261203`: tìm căn, bộ ảnh, yêu thích trong tài khoản,
+báo giá và gửi yêu cầu đặt chỗ. Có hai flavor kết nối riêng HelioHost hoặc Spring
+Boot demo; dữ liệu và tài khoản không đồng bộ giữa hai host. Mã Android đang review,
+không phải phần chạy trong website HelioHost.
 [Demo Java riêng](https://yanghomestay-java-demo.onrender.com/customer/) dùng nhánh
 phát hành riêng và dữ liệu tạm đặt lại khi khởi động; không dùng database của
 HelioHost. Không suy ra hai host có cùng commit giao diện.

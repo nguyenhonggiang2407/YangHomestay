@@ -1,5 +1,8 @@
 java-backend/db/init-demo.sh text eol=lf
 java-backend/docker/*.sh text eol=lf
+android-app/gradlew text eol=lf
+android-app/gradlew.bat text eol=crlf
+tools/setup-android-ci.sh text eol=lf
 # Keep third-party notices intact and generated audits out of the default code diff.
 assets/js/vendor/* linguist-vendored -whitespace
 assets/fonts/*-OFL.txt -whitespace
