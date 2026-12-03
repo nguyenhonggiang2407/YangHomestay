@@ -21,6 +21,10 @@ RewriteRule ^backend/config\.supabase\.(?:local|example)\.php$ - [F,L,NC]
 </FilesMatch>
 
 # Reasonable cache policy for static assets; HTML stays revalidatable during deploys.
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml
+</IfModule>
+
 <IfModule mod_expires.c>
     ExpiresActive On
     ExpiresByType image/jpeg "access plus 30 days"
@@ -29,6 +33,7 @@ RewriteRule ^backend/config\.supabase\.(?:local|example)\.php$ - [F,L,NC]
     ExpiresByType image/svg+xml "access plus 30 days"
     ExpiresByType text/css "access plus 7 days"
     ExpiresByType application/javascript "access plus 7 days"
+    ExpiresByType font/woff2 "access plus 1 year"
 </IfModule>
 
 <IfModule mod_headers.c>

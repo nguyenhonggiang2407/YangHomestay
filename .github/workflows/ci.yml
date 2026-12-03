@@ -24,13 +24,12 @@ jobs:
           php backend/tests/test-pricing.php
           php backend/tests/test-availability.php
           php backend/tests/test-rbac.php
+          php backend/tests/test-yangmatch-validation.php
+      - name: Verify Supabase HTTP connection reuse and request isolation
+        run: python3 backend/tests/run-supabase-transport.py
       - name: Check browser script syntax
         run: |
-          node --check customer/js/api.js
-          node --check customer/js/ui.js
-          node --check admin/js/admin.js
-          node --check staff/js/staff.js
-          node --check java-backend/src/main/resources/static/reception/app.js
+          node tools/check-browser-syntax.mjs
       - name: Verify PHP web deployment archive
         run: python3 tools/build-web-release.py "$RUNNER_TEMP/yanghomestay-php-web.zip"
 
@@ -49,3 +48,52 @@ jobs:
           cache-dependency-path: java-backend/pom.xml
       - name: Build and verify Spring Boot and PostgreSQL
         run: mvn -B -ntp -f java-backend/pom.xml verify
+
+  browser-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6.1.0
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          cache-dependency-path: java-backend/pom.xml
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: tests/browser/package-lock.json
+      - name: Install browser test dependencies
+        working-directory: tests/browser
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium firefox webkit
+      - name: Start isolated Java and PostgreSQL preview
+        run: |
+          mvn -B -ntp -f java-backend/pom.xml -DskipTests test-compile dependency:build-classpath -Dmdep.includeScope=test -Dmdep.outputFile=target/preview-classpath.txt
+          mkdir -p java-backend/target/preview-public
+          ln -s "$GITHUB_WORKSPACE/customer" java-backend/target/preview-public/customer
+          ln -s "$GITHUB_WORKSPACE/assets" java-backend/target/preview-public/assets
+          java -Xmx384m -XX:ActiveProcessorCount=2 -cp "java-backend/target/test-classes:java-backend/target/classes:$(cat java-backend/target/preview-classpath.txt)" vn.yang.homestay.PreviewServer "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE/java-backend/target/preview-public" 18778 > "$RUNNER_TEMP/preview.log" 2>&1 &
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:18778/health; then exit 0; fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/preview.log"
+          exit 1
+      - name: Verify booking flow, three engines and six widths
+        working-directory: tests/browser
+        run: npm test
+      - name: Preserve browser failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: browser-failure-evidence
+          path: |
+            docs/test-results/browser-regression.json
+            docs/test-results/browser-failure-*.json
+            docs/screenshots/immersive/after/browser-failure-*.png

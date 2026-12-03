@@ -1,0 +1,112 @@
+{
+  "testedAt": "2026-12-02T13:37:41.050Z",
+  "base": "http://127.0.0.1:18780/",
+  "environment": "Separate Apache/PHP configuration; no Supabase credential file or inherited Supabase connection settings. Authenticated database flows are not verified.",
+  "checks": [
+    {
+      "route": "/customer/",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/customer/index.html",
+      "status": 301,
+      "expected": 301
+    },
+    {
+      "route": "/admin/index.html",
+      "status": 503,
+      "expected": 503
+    },
+    {
+      "route": "/admin/login.html",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/manager/index.html",
+      "status": 503,
+      "expected": 503
+    },
+    {
+      "route": "/manager/login.html",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/staff/index.html",
+      "status": 503,
+      "expected": 503
+    },
+    {
+      "route": "/staff/login.html",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/java-backend/pom.xml",
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "route": "/database/supabase/001_schema.sql",
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "route": "/.git/config",
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "route": "/backend/config.supabase.local.php",
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "route": "/backend/tests/test-pricing.php",
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "route": "/tools/start-local-preview.ps1",
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "route": "/docs/TEST_REPORT.md",
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "route": "/archive-test.zip",
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "route": "/backend/customer-api.php?action=get-csrf",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/backend/customer-api.php?action=get-profile",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "route": "/backend/customer-api.php?action=create-booking",
+      "status": 419,
+      "expected": 419
+    },
+    {
+      "route": "/backend/customer-api.php?action=create-booking",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "route": "/backend/customer-api.php?action=units",
+      "status": 503,
+      "expected": 503
+    }
+  ]
+}

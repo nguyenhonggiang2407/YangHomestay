@@ -12,7 +12,6 @@ from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
 PHP_BASE = "6af0d6a7f8511462c1944978620b88a97eca1e9a"
-FRONTEND_SOURCE = "291a3018cd82b50e4e3136dd19cbe1fc18f65f27"
 ROOT_FILES = {".htaccess", "index.php", "robots.txt", "sitemap.xml"}
 STATIC_ROOTS = {"customer", "admin", "manager", "staff", "assets"}
 STATIC_EXTENSIONS = {".html", ".css", ".js", ".jpg", ".jpeg", ".png", ".webp", ".svg", ".ico", ".woff", ".woff2"}
@@ -25,6 +24,8 @@ def git(*arguments):
 
 def allowed(name):
     path = PurePosixPath(name)
+    if name in {"assets/fonts/BeVietnamPro-OFL.txt", "assets/fonts/Lora-OFL.txt", "assets/js/vendor/NOTICE.txt"}:
+        return True
     if name in ROOT_FILES or name in PHP_ENDPOINTS:
         return True
     if path.parts[0] in STATIC_ROOTS:
@@ -59,15 +60,20 @@ def main():
         "runtime": "php-supabase",
         "sourceCommit": git("rev-parse", "HEAD"),
         "phpBaseCommit": PHP_BASE,
-        "frontendSourceCommit": FRONTEND_SOURCE,
+        "frontendSourceCommit": git("rev-parse", "HEAD"),
+        "sourceBranch": git("branch", "--show-current"),
+        "interfaceVersion": "2.0",
         "javaBackendDeployed": False,
         "builtAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
     entries["release.json"] = (json.dumps(release, indent=2) + "\n").encode("utf-8")
+    # Preserve a real revision time rather than ZIP's default 1980 timestamp.
+    # PHP hosts may use modification times when revalidating cached bytecode.
+    archive_time = datetime.fromisoformat(release["builtAt"]).timetuple()[:6]
     output.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(output, "x", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
         for name, data in sorted(entries.items()):
-            entry = zipfile.ZipInfo(name)
+            entry = zipfile.ZipInfo(name, date_time=archive_time)
             entry.create_system = 3
             entry.external_attr = 0o100644 << 16
             entry.compress_type = zipfile.ZIP_DEFLATED

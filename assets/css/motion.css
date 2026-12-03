@@ -1,0 +1,10 @@
+/* Content is visible by default. JS owns temporary transforms and always cleans them up. */
+.heart-btn:active,.quiz-option:active{transform:scale(.96)}
+.quiz-step.active{animation:step-enter var(--motion-component) var(--ease-out) both}
+@keyframes step-enter{from{opacity:.65;transform:translateY(10px)}to{opacity:1;transform:none}}
+.toast{animation:step-enter var(--motion-component) var(--ease-out) both}
+.skeleton{animation-duration:1.5s}
+.success-mark:not([hidden]){animation:booking-check .4s var(--ease-out) both}
+@keyframes booking-check{from{opacity:.4;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.hero-bg,[data-reveal]{transform:none!important;opacity:1!important}}
+@media(hover:none){.stay-card:hover .card-media img,.district-card:hover img,.exp-card:hover img{transform:none!important}}

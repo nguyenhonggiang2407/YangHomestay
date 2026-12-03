@@ -32,6 +32,7 @@ final class SupabaseClient
     private string $secretKey;
     private string $environment;
     private int $timeout;
+    private ?CurlHandle $handle = null;
 
     private static ?SupabaseClient $instance = null;
     private static ?array $config = null;
@@ -143,10 +144,18 @@ final class SupabaseClient
             $defaultHeaders[] = 'Content-Type: application/json';
         }
 
-        $ch = curl_init($url);
+        // Keep DNS, TLS and HTTP connections for the sequential calls in this
+        // PHP request. Reset options so a previous POST cannot affect a GET.
+        if ($this->handle === null) {
+            $this->handle = curl_init();
+        } else {
+            curl_reset($this->handle);
+        }
+        $ch = $this->handle;
         $responseHeaders = [];
 
         curl_setopt_array($ch, [
+            CURLOPT_URL            => $url,
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_TIMEOUT        => $this->timeout,
             CURLOPT_CONNECTTIMEOUT => 5,
@@ -173,7 +182,6 @@ final class SupabaseClient
         $errno  = curl_errno($ch);
         $errMsg = curl_error($ch);
         $status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-        curl_close($ch);
 
         // Network error — log nội bộ (không log secret), trả lỗi chung.
         if ($errno !== 0 || $raw === false) {

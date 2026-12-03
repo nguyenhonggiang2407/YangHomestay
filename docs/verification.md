@@ -1,4 +1,14 @@
-# Kết quả kiểm tra — 03/11/2026
+# Kết quả kiểm tra
+
+## Giao diện 2.0 — 02/12/2026
+
+Xem [báo cáo kiểm thử](TEST_REPORT.md) và [Lighthouse thực đo](PERFORMANCE_REPORT.md)
+cho nhánh `feature/immersive-web-animation`. Các luồng ghi được chạy trên
+Java/PostgreSQL cô lập. Apache/PHP được kiểm tra guard không có credentials;
+không suy ra đã kiểm thử Supabase production. Bản nâng cấp chưa được upload lên
+HelioHost vì công cụ trình duyệt dừng khi không xác minh được URL Chrome.
+
+## Lần kiểm tra cũ — 03/11/2026
 
 Môi trường: Windows, PHP CLI 8.0.30 từ XAMPP, Node.js 24.19.0.
 

@@ -6,29 +6,50 @@
   <title>YangMatch - Tìm căn hợp gu - YangHomestay</title>
   <link rel="canonical" href="https://yanghomestay.helioho.st/customer/yangmatch.html">
   <meta name="description" content="YangMatch gợi ý homestay tại Hà Nội dựa trên người đi cùng, phong cách, tiện nghi và ngân sách của bạn.">
-  <link rel="stylesheet" href="css/style.css?v=20261119">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=20261126">
   <meta name="theme-color" content="#1F2923">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+
+  <link rel="stylesheet" href="../assets/css/fonts.css?v=20261126">
+  <link rel="stylesheet" href="../assets/css/tokens.css?v=20261126">
+  <link rel="stylesheet" href="../assets/css/immersive.css?v=20261126">
+  <link rel="stylesheet" href="../assets/css/motion.css?v=20261126">
+  <script type="module" src="../assets/js/animations/core.js?v=20261126"></script>
 </head>
 <body>
 
+  <a class="skip-link" href="#main-content">Bỏ qua điều hướng</a>
   <header class="site-header" id="site-header"></header>
+  <aside id="portfolio-demo-notice" class="portfolio-demo-notice" aria-label="Thông tin bản trải nghiệm">Bản trải nghiệm · Ảnh và dữ liệu dùng cho portfolio. Chỉ dùng thông tin thử; đơn đặt không phải giao dịch thật.</aside>
+  <main id="main-content">
 
   <section class="section" id="app">
     <div class="container">
       <div class="text-center" style="margin-bottom:30px">
         <span class="eyebrow">YangMatch</span>
         <h1>Tìm căn hợp gu của bạn</h1>
-        <p class="lead">Trả lời 4 câu hỏi nhanh — chúng tôi sẽ gợi ý những căn homestay phù hợp với cách bạn muốn trải nghiệm Hà Nội.</p>
+        <p class="lead">Khu vực, ngân sách, người đi cùng, tiện nghi và gu ở. Tìm một không gian hợp với chuyến đi của bạn.</p>
       </div>
 
       <!-- QUIZ -->
-      <div class="quiz-progress-wrap"><div class="quiz-progress-head"><span>YangMatch</span><strong id="quiz-progress-label">1 / 4</strong></div><div class="quiz-progress"><span id="quiz-progress-bar"></span></div></div>
+      <div class="quiz-progress-wrap"><div class="quiz-progress-head"><span>YangMatch</span><strong id="quiz-progress-label">1 / 6</strong></div><div class="quiz-progress"><span id="quiz-progress-bar"></span></div></div>
       <div class="quiz-card form-card" id="quiz">
-        <div class="quiz-step active" data-step="1">
+        <div class="quiz-step active" data-step="1"><h2>Bạn muốn ở khu vực nào?</h2><p class="form-hint">Khu vực là điều kiện bắt buộc; chọn tất cả để khám phá rộng hơn.</p><div class="quiz-options" data-q="district"><button type="button" class="quiz-option selected" aria-pressed="true" data-val=""><span class="quiz-symbol" aria-hidden="true">01</span>Tất cả khu vực</button><button type="button" class="quiz-option" aria-pressed="false" data-val="Hoàn Kiếm"><span class="quiz-symbol" aria-hidden="true">02</span>Hoàn Kiếm</button><button type="button" class="quiz-option" aria-pressed="false" data-val="Tây Hồ"><span class="quiz-symbol" aria-hidden="true">03</span>Tây Hồ</button><button type="button" class="quiz-option" aria-pressed="false" data-val="Ba Đình"><span class="quiz-symbol" aria-hidden="true">04</span>Ba Đình</button><button type="button" class="quiz-option" aria-pressed="false" data-val="Đống Đa"><span class="quiz-symbol" aria-hidden="true">05</span>Đống Đa</button><button type="button" class="quiz-option" aria-pressed="false" data-val="Cầu Giấy"><span class="quiz-symbol" aria-hidden="true">06</span>Cầu Giấy</button></div></div>
+
+<div class="quiz-step" data-step="2">
+
+          <h2>Ngân sách mỗi đêm của bạn?</h2>
+          <p id="match-budget-hint" class="form-hint hidden">Mức tối đa cho giá phòng trung bình mỗi đêm. Phí vệ sinh được hiển thị riêng.</p>
+          <div class="quiz-options" data-q="q4">
+            <button type="button" class="quiz-option" aria-pressed="false" data-val="700000"><span class="quiz-symbol" aria-hidden="true">N</span>Tối đa 700.000 ₫</button>
+            <button type="button" class="quiz-option" aria-pressed="false" data-val="1200000"><span class="quiz-symbol" aria-hidden="true">N</span>Tối đa 1.200.000 ₫</button>
+            <button type="button" class="quiz-option" aria-pressed="false" data-val="2000000"><span class="quiz-symbol" aria-hidden="true">N</span>Tối đa 2.000.000 ₫</button>
+            <button type="button" class="quiz-option" aria-pressed="false" data-val="2500000"><span class="quiz-symbol" aria-hidden="true">P</span>Tối đa 2.500.000 ₫</button>
+            <button type="button" class="quiz-option" aria-pressed="false" data-val="0"><span class="quiz-symbol" aria-hidden="true">L</span>Không giới hạn</button>
+          </div>
+        </div>
+
+<div class="quiz-step" data-step="3">
           <h2>Bạn đi cùng ai?</h2>
           <div class="quiz-options" data-q="q1">
             <button type="button" class="quiz-option" aria-pressed="false" data-val="solo"><span class="quiz-symbol" aria-hidden="true">M</span>Một mình</button>
@@ -39,19 +60,7 @@
           </div>
         </div>
 
-        <div class="quiz-step" data-step="2">
-          <h2>Bạn thích phong cách nào?</h2>
-          <div class="quiz-options" data-q="q2">
-            <button type="button" class="quiz-option" aria-pressed="false" data-val="quiet"><span class="quiz-symbol" aria-hidden="true">Y</span>Yên tĩnh</button>
-            <button type="button" class="quiz-option" aria-pressed="false" data-val="romantic"><span class="quiz-symbol" aria-hidden="true">L</span>Lãng mạn</button>
-            <button type="button" class="quiz-option" aria-pressed="false" data-val="vintage"><span class="quiz-symbol" aria-hidden="true">V</span>Vintage Hà Nội</button>
-            <button type="button" class="quiz-option" aria-pressed="false" data-val="modern"><span class="quiz-symbol" aria-hidden="true">H</span>Hiện đại</button>
-            <button type="button" class="quiz-option" aria-pressed="false" data-val="vibrant"><span class="quiz-symbol" aria-hidden="true">S</span>Sôi động</button>
-            <button type="button" class="quiz-option" aria-pressed="false" data-val="nature"><span class="quiz-symbol" aria-hidden="true">T</span>Gần thiên nhiên</button>
-          </div>
-        </div>
-
-        <div class="quiz-step" data-step="3">
+<div class="quiz-step" data-step="4">
           <h2>Tiện nghi nào quan trọng với bạn?</h2>
           <p class="form-hint" style="margin-bottom:12px">Chọn tất cả những gì bạn muốn.</p>
           <div class="quiz-options" data-q="q3" data-multi="1">
@@ -67,8 +76,17 @@
           </div>
         </div>
 
-        <div class="quiz-step" data-step="4">
-          <fieldset class="match-stay hidden" id="match-stay">
+<div class="quiz-step" data-step="5">
+          <h2>Bạn thích phong cách nào?</h2>
+          <div class="quiz-options" data-q="q2">
+            <button type="button" class="quiz-option" aria-pressed="false" data-val="quiet"><span class="quiz-symbol" aria-hidden="true">Y</span>Yên tĩnh</button>
+            <button type="button" class="quiz-option" aria-pressed="false" data-val="romantic"><span class="quiz-symbol" aria-hidden="true">L</span>Lãng mạn</button>
+            <button type="button" class="quiz-option" aria-pressed="false" data-val="vintage"><span class="quiz-symbol" aria-hidden="true">V</span>Vintage Hà Nội</button>
+            <button type="button" class="quiz-option" aria-pressed="false" data-val="modern"><span class="quiz-symbol" aria-hidden="true">H</span>Hiện đại</button>
+            <button type="button" class="quiz-option" aria-pressed="false" data-val="vibrant"><span class="quiz-symbol" aria-hidden="true">S</span>Sôi động</button>
+            <button type="button" class="quiz-option" aria-pressed="false" data-val="nature"><span class="quiz-symbol" aria-hidden="true">T</span>Gần thiên nhiên</button>
+          </div>
+        <fieldset class="match-stay hidden" id="match-stay">
             <legend>Chuyến đi của bạn</legend>
             <p class="form-hint">Thêm cả hai ngày để tìm căn còn trống và tính giá theo kỳ ở.</p>
             <div class="match-stay-fields">
@@ -85,17 +103,7 @@
                 <select id="match-guests" aria-describedby="match-input-error"></select>
               </div>
             </div>
-          </fieldset>
-          <h2>Ngân sách mỗi đêm của bạn?</h2>
-          <p id="match-budget-hint" class="form-hint hidden">Mức tối đa cho giá phòng trung bình mỗi đêm. Phí vệ sinh được hiển thị riêng.</p>
-          <div class="quiz-options" data-q="q4">
-            <button type="button" class="quiz-option" aria-pressed="false" data-val="700000"><span class="quiz-symbol" aria-hidden="true">N</span>Dưới 700.000 ₫</button>
-            <button type="button" class="quiz-option" aria-pressed="false" data-val="1200000"><span class="quiz-symbol" aria-hidden="true">N</span>700.000 – 1.200.000 ₫</button>
-            <button type="button" class="quiz-option" aria-pressed="false" data-val="2000000"><span class="quiz-symbol" aria-hidden="true">N</span>1.200.000 – 2.000.000 ₫</button>
-            <button type="button" class="quiz-option" aria-pressed="false" data-val="2500000"><span class="quiz-symbol" aria-hidden="true">P</span>Trên 2.000.000 ₫</button>
-            <button type="button" class="quiz-option" aria-pressed="false" data-val="0"><span class="quiz-symbol" aria-hidden="true">L</span>Không giới hạn</button>
-          </div>
-        </div>
+          </fieldset></div>
 
         <div class="quiz-nav">
           <button type="button" class="btn btn-ghost hidden" id="q-prev">← Quay lại</button>
@@ -105,16 +113,19 @@
         <p id="match-input-error" class="match-input-error hidden" role="alert"></p>
       </div>
 
+      <p class="quiz-method">YangMatch dùng bộ lọc điều kiện và điểm sở thích từ dữ liệu căn hiện có; không phải mô hình AI. Ảnh và dữ liệu lưu trú phục vụ bản demo.</p>
       <!-- RESULTS -->
       <div id="results" class="hidden" aria-live="polite"></div>
     </div>
   </section>
 
+  </main>
   <footer class="site-footer" id="site-footer"></footer>
 
-  <script src="js/config.js?v=20261119"></script>
-  <script src="js/api.js?v=20261119"></script>
-  <script src="js/ui.js?v=20261119"></script>
+  <script src="js/config.js?v=20261126"></script>
+  <script src="js/api.js?v=20261126"></script>
+  <script src="../assets/js/image-variants.js?v=20261126"></script>
+  <script src="js/ui.js?v=20261126"></script>
   <script>
     (function () {
       'use strict';
@@ -123,8 +134,8 @@
       UI.injectFooter();
 
       var step = 1;
-      var answers = { q1: '', q2: '', q3: [], q4: null };
-      var TOTAL_STEPS = 4;
+      var answers = { district: '', q1: '', q2: '', q3: [], q4: null };
+      var TOTAL_STEPS = 5;
       var minimumGuests = { solo: 1, couple: 2, friends: 3, family: 3, business: 1 };
       var staySearch = false;
       var guestsEdited = false;
@@ -158,8 +169,8 @@
         step = Math.max(1, Math.min(TOTAL_STEPS, n));
         var pl = document.getElementById('quiz-progress-label');
         var pb = document.getElementById('quiz-progress-bar');
-        if (pl) pl.textContent = step + ' / ' + TOTAL_STEPS;
-        if (pb) pb.style.width = ((step / TOTAL_STEPS) * 100) + '%';
+        if (pl) pl.textContent = step + ' / ' + (TOTAL_STEPS + 1);
+        if (pb) pb.style.width = ((step / (TOTAL_STEPS + 1)) * 100) + '%';
         document.querySelectorAll('.quiz-step').forEach(function (s) {
           s.classList.toggle('active', Number(s.getAttribute('data-step')) === step);
         });
@@ -167,7 +178,7 @@
         var next = document.getElementById('q-next');
         next.classList.remove('hidden');
         next.textContent = step === TOTAL_STEPS ? 'Xem gợi ý' : 'Tiếp theo →';
-        next.disabled = (step === 1 && !answers.q1) || (step === 2 && !answers.q2);
+        next.disabled = (step === 3 && !answers.q1) || (step === 5 && !answers.q2) || (step === 2 && answers.q4 === null);
         var heading = document.querySelector('.quiz-step.active h2');
         heading.tabIndex = -1;
         heading.focus({ preventScroll: true });
@@ -194,11 +205,7 @@
               clearTimeout(advanceTimer);
               var selectedStep = step;
               document.getElementById('q-next').disabled = false;
-              advanceTimer = setTimeout(function () {
-                if (step !== selectedStep) return;
-                if (selectedStep < TOTAL_STEPS) showStep(selectedStep + 1);
-                else submit();
-              }, 250);
+
             }
           });
         });
@@ -253,11 +260,12 @@
         document.getElementById('match-input-error').classList.add('hidden');
         if (!answers.q1 || !answers.q2 || answers.q4 === null) {
           busy = false;
-          showStep(!answers.q1 ? 1 : !answers.q2 ? 2 : TOTAL_STEPS);
+          showStep(!answers.q1 ? 3 : !answers.q2 ? 5 : 2);
           inputError('Vui lòng chọn người đi cùng, phong cách và ngân sách.');
           return;
         }
         var body = {
+          district: answers.district,
           q1: answers.q1,
           q2: answers.q2,
           q3: Array.isArray(answers.q3) ? answers.q3 : [],
@@ -303,6 +311,8 @@
       }
 
       function renderMatches(data) {
+        document.getElementById('quiz-progress-label').textContent = '6 / 6 · Kết quả';
+        document.getElementById('quiz-progress-bar').style.width = '100%';
         var matches = data.matches || [];
         var box = document.getElementById('results');
         if (!matches.length) {

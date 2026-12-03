@@ -1,4 +1,20 @@
-# Screenshot ứng dụng — 03/11/2026
+# Screenshot ứng dụng
+
+## Bản 2.0 — 02/12/2026
+
+Ảnh PNG trong `immersive/after/` lấy từ giao diện thật đang chạy trên
+Java/PostgreSQL thử cục bộ, không phải ảnh host đã triển khai.
+[Metadata](immersive/after/observations.json) ghi nguồn, viewport và lỗi quan sát.
+[Desktop](immersive/after/home-desktop.png) · [Mobile](immersive/after/home-mobile.png).
+Các ảnh `*-390.png` và `*-1440.png` bổ sung ma trận responsive và trạng thái lỗi.
+Đối chiếu [baseline](immersive/before/observations.json), chụp ngày 26/11.
+Ảnh stock vẫn giữ [catalog nguồn](../image-sources.md).
+
+Video `immersive/after/public-ui-demo.webm`, nếu có trong nhánh, ghi luồng công
+khai chạy cục bộ. Không coi video này là kiểm chứng dashboard đã đăng nhập hoặc
+đặt phòng PHP trên production. Chi tiết trong [báo cáo](../TEST_REPORT.md).
+
+## Bản demo cũ — 03/11/2026
 
 Các file JPEG được chụp bằng Chromium từ ứng dụng HTTPS đang chạy; không dựng lại
 UI hoặc thay dữ liệu hiển thị bằng mockup. Đây là trạng thái demo tại thời điểm
