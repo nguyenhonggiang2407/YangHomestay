@@ -1,0 +1,10 @@
+<resources>
+    <style name="Theme.YangHomestay" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">#3D4937</item>
+        <item name="colorPrimaryDark">#263022</item>
+        <item name="colorAccent">#586B43</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowBackground">#F7F5EF</item>
+    </style>
+</resources>

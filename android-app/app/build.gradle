@@ -1,0 +1,52 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'vn.yang.homestay.android'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'vn.yang.homestay.android'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '0.1.0'
+    }
+    flavorDimensions += 'backend'
+    productFlavors {
+        helio {
+            dimension 'backend'
+            buildConfigField 'String', 'API_URL', '"https://yanghomestay.helioho.st/backend/customer-api.php"'
+            buildConfigField 'String', 'BACKEND_LABEL', '"HelioHost · PHP / PostgreSQL"'
+        }
+        javaDemo {
+            dimension 'backend'
+            applicationIdSuffix '.javademo'
+            buildConfigField 'String', 'API_URL', '"https://yanghomestay-java-demo.onrender.com/backend/customer-api.php"'
+            buildConfigField 'String', 'BACKEND_LABEL', '"Spring Boot · dữ liệu demo tạm"'
+        }
+    }
+    buildFeatures { buildConfig true }
+    compileOptions {
+        coreLibraryDesugaringEnabled true
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    testOptions {
+        unitTests.includeAndroidResources = true
+        unitTests.all {
+            maxHeapSize = '768m'
+            maxParallelForks = 1
+            systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2'
+        }
+    }
+    lint { abortOnError true; checkReleaseBuilds true }
+}
+
+dependencies {
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
+    implementation 'androidx.appcompat:appcompat:1.7.1'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel:2.9.4'
+    implementation 'androidx.lifecycle:lifecycle-livedata:2.9.4'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.16.1'
+    testImplementation 'com.squareup.okhttp3:mockwebserver:4.12.0'
+}
