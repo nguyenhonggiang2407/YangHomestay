@@ -33,6 +33,7 @@ jobs:
           node --check customer/js/ui.js
           node --check customer/js/booking-draft.js
           node --check customer/js/gallery.js
+          node tools/check-assets.cjs
           node --check admin/js/admin.js
           node --check staff/js/staff.js
           node --test customer/tests/*.test.cjs

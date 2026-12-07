@@ -1,0 +1,2 @@
+# License checksums must be stable on Windows and Linux checkouts.
+assets/fonts/*-OFL.txt -text

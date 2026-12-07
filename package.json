@@ -3,6 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
+    "check": "node tools/check-assets.cjs",
     "test": "node --test customer/tests/*.test.cjs",
     "test:browser": "node customer/tests/browser-smoke.cjs"
   },
