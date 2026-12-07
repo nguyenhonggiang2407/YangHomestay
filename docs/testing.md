@@ -62,3 +62,23 @@ server, lưu booking và từng đêm, chặn đơn trùng, quyền sở hữu, 
 khoảng vừa giải phóng. Đây là bài smoke **API khách hàng** với PHP built-in
 server và PostgREST thật, không phải kiểm thử Apache, browser UI, hệ thống
 Supabase cloud (gồm gateway/Auth/Storage), hoặc giao dịch production.
+
+### Chromium: khách xem phòng → đăng nhập → đặt → hủy
+
+Dùng cùng các điều kiện Docker/PHP ở trên. Cài Playwright trong môi trường Python
+riêng, sau đó chạy:
+
+```bash
+python3 -m venv .venv-browser
+. .venv-browser/bin/activate
+python -m pip install playwright==1.59.0
+python -m playwright install --with-deps chromium
+python backend/tests/php-postgrest-smoke.py --browser-output /tmp/yh-browser-evidence
+```
+
+Trình duyệt Chromium 390×844 chỉ gọi máy chủ PHP loopback, không gọi host thật
+hoặc font/CDN bên ngoài. Bài kiểm tra bấm căn nổi bật, kiểm tra báo giá, đi qua
+đăng nhập, quay lại đúng căn, đặt và hủy trên giao diện; đối chiếu tổng tiền,
+số bản ghi và trạng thái cuối trong PostgreSQL. Ghi lại biên nhận và lịch sử
+đã hủy bằng ảnh từ dữ liệu giả; CI lưu ảnh khi kiểm thử đạt. Chưa xác nhận
+Firefox/WebKit, Apache hoặc Supabase managed trên môi trường triển khai.
