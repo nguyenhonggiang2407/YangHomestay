@@ -25,3 +25,10 @@ Thumbs.db
 .vscode/
 .idea/
 .sixth/
+node_modules/
+test-results/
+playwright-report/
+
+# Python test bytecode
+__pycache__/
+*.pyc

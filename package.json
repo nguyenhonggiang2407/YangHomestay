@@ -1,0 +1,11 @@
+{
+  "name": "yanghomestay-browser-checks",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node --test customer/tests/*.test.cjs",
+    "test:browser": "node customer/tests/browser-smoke.cjs"
+  },
+  "devDependencies": { "@playwright/test": "1.56.1" },
+  "engines": { "node": ">=20" }
+}

@@ -20,7 +20,9 @@
 </head>
 <body>
 
+  <a class="skip-link" href="#main-content">Đi đến nội dung chính</a>
   <header class="site-header" id="site-header"></header>
+  <main id="main-content" tabindex="-1">
 
   <!-- HERO -->
   <section class="hero" id="hero">
@@ -34,7 +36,7 @@
         <a class="btn btn-light btn-lg" href="#search">Khám phá homestay</a>
         <a class="btn btn-hero-ghost btn-lg" href="yangmatch.html">Tìm căn hợp gu <span aria-hidden="true">→</span></a>
       </div>
-      <div class="hero-proof" aria-label="Điểm nổi bật"><span><b>01</b> Vị trí dễ khám phá</span><span><b>02</b> Giá hiển thị rõ ràng</span><span><b>03</b> YangMatch gợi ý theo gu</span></div>
+      <div class="hero-proof" role="group" aria-label="Điểm nổi bật"><span><b>01</b> Vị trí dễ khám phá</span><span><b>02</b> Giá hiển thị rõ ràng</span><span><b>03</b> YangMatch gợi ý theo gu</span></div>
     </div>
   </section>
 
@@ -181,6 +183,7 @@
     </div>
   </section>
 
+  </main>
   <footer class="site-footer" id="site-footer"></footer>
 
   <script src="js/config.js"></script>
@@ -286,7 +289,7 @@
             return '<article class="review-card">' +
               '<div class="review-head"><div class="review-avatar" aria-hidden="true">Y</div>' +
               '<div class="review-name"><b>' + UI.esc(u.name) + '</b><span>' + UI.esc((u.property && u.property.district) || 'Hà Nội') + '</span></div></div>' +
-              '<div class="stars" aria-label="' + rating.toFixed(1) + ' trên 5 sao">' + stars + ' <b>' + rating.toFixed(1) + '</b></div>' +
+              '<div class="stars" role="img" aria-label="' + rating.toFixed(1) + ' trên 5 sao">' + stars + ' <b>' + rating.toFixed(1) + '</b></div>' +
               '<p style="font-size:14px;margin:8px 0 0">Tổng hợp từ ' + Number(u.review_count) + ' đánh giá đã được duyệt cho căn này.</p>' +
               '<a class="card-link" href="unit-detail.html?id=' + u.id + '#review-list">Xem đánh giá →</a>' +
               '</article>';

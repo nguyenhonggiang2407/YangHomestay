@@ -14,14 +14,16 @@
 </head>
 <body>
 
+  <a class="skip-link" href="#main-content">Đi đến nội dung chính</a>
   <header class="site-header" id="site-header"></header>
+  <main id="main-content" tabindex="-1">
 
   <section class="section">
     <div class="container">
       <div class="form-card text-center">
         <div class="success-mark" aria-hidden="true">✓</div>
-        <h2>Yêu cầu đặt chỗ đã được tạo</h2>
-        <p style="color:var(--charcoal-soft)">Cảm ơn bạn đã chọn YangHomestay. Yêu cầu đang ở trạng thái <b>chờ xác nhận</b>; bước này chưa thực hiện thanh toán trực tuyến.</p>
+        <h1 id="receipt-title" style="font-size:30px">Đang kiểm tra yêu cầu</h1>
+        <p id="s-message" role="status" aria-live="polite" style="color:var(--charcoal-soft)">Đang lấy trạng thái đặt chỗ từ hệ thống…</p>
         <div style="background:var(--cream);border-radius:14px;padding:20px;margin:18px 0;text-align:left">
           <p style="margin:0 0 8px"><b>Mã đặt chỗ:</b> <span id="s-ref" style="font-family:var(--font-serif);font-size:18px;color:var(--earth-dark)">—</span></p>
           <p style="margin:0 0 8px" id="s-unit">—</p>
@@ -29,6 +31,7 @@
           <p style="margin:0" id="s-total">—</p>
         </div>
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          <button type="button" class="btn btn-outline hidden" id="receipt-retry">Thử lại</button>
           <a class="btn btn-primary" href="bookings.html">Xem đơn đặt</a>
           <a class="btn btn-outline" href="./">Về trang chủ</a>
         </div>
@@ -36,6 +39,7 @@
     </div>
   </section>
 
+  </main>
   <footer class="site-footer" id="site-footer"></footer>
 
   <script src="js/config.js"></script>
@@ -53,16 +57,25 @@
       var id = params.get('id') || '';
       document.getElementById('s-ref').textContent = ref || '(đang tải…)';
 
-      if (id) {
+      function failed(message) {
+        document.getElementById('receipt-title').textContent = 'Chưa thể xác minh yêu cầu';
+        document.getElementById('s-message').textContent = message || 'Vui lòng thử lại hoặc xem đơn đặt của bạn để kiểm tra trạng thái.';
+        document.getElementById('receipt-retry').classList.remove('hidden');
+      }
+      document.getElementById('receipt-retry').addEventListener('click', function () { location.reload(); });
+      if (/^[1-9]\d*$/.test(id)) {
         window.YangAPI.get('booking-detail', { id: id }).then(function (j) {
-          if (!j.success || !j.data) return;
+          if (!j.success || !j.data) { failed(j.message); return; }
           var b = j.data;
+          var headings = { pending: 'Yêu cầu đặt chỗ đã được tạo', confirmed: 'Đặt chỗ đã được xác nhận', checkin: 'Bạn đang lưu trú', checkout: 'Kỳ lưu trú đã hoàn thành', cancelled: 'Yêu cầu đặt chỗ đã hủy' };
+          document.getElementById('receipt-title').textContent = headings[b.status] || 'Thông tin đặt chỗ';
+          document.getElementById('s-message').textContent = 'Trạng thái hiện tại: ' + UI.statusLabel(b.status) + '. Trang này không thực hiện thanh toán trực tuyến.';
           document.getElementById('s-ref').textContent = b.booking_reference || ref;
           document.getElementById('s-unit').innerHTML = '<b>Homestay:</b> ' + UI.esc(b.unit && b.unit.name || '');
           document.getElementById('s-dates').innerHTML = '<b>' + UI.fmtDate(b.check_in) + ' → ' + UI.fmtDate(b.check_out) + '</b> · ' + b.number_of_nights + ' đêm · ' + b.total_guests + ' khách';
           document.getElementById('s-total').innerHTML = '<b style="font-size:20px;color:var(--earth-dark)">' + UI.formatVND(b.total_amount) + '</b>';
-        });
-      }
+        }).catch(function () { failed(); });
+      } else failed('Mở đơn đặt của bạn để xem thông tin đã được xác minh.');
     })();
   </script>
 </body>
