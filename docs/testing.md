@@ -16,19 +16,40 @@ node --check staff/js/staff.js
 
 Ba bài kiểm tra PHP kiểm tra cách tính giá, khoảng ngày đặt phòng và quyền theo vai trò.
 
-## Kiểm tra với Supabase
+## Kiểm tra ghi dữ liệu chỉ dành cho Supabase thử cục bộ
 
-`backend/tests/live-test.php` gọi các service trên database đã cấu hình.
-Bài kiểm tra tạo tài khoản và booking thử, rồi dọn dữ liệu đó.
-Chỉ chạy trên database thử có bộ seed tương ứng:
+Hai script `live-test.php` và `concurrency-test.php` tạo và xóa dữ liệu. Chỉ chạy
+trên **database dùng một lần**, mới seed theo [hướng dẫn](../database/supabase/README.md).
+Không dùng cổng này để tunnel hoặc proxy về database thật. Không chạy seed trên production.
+
+1. Cấu hình endpoint Supabase/PostgREST thử cục bộ đúng **`https://127.0.0.1:54321`**.
+   Nếu stack thử chỉ phục vụ HTTP, cần kết thúc TLS bằng cấu hình cục bộ có chứng chỉ được PHP/cURL
+   tin cậy cho địa chỉ này. Không tắt xác minh TLS.
+2. Tại bản checkout riêng, tạo tệp gitignored `backend/config.supabase.local.php`.
+   Dùng URL chính xác ở trên (không thêm slash), `environment` là `isolated-test`,
+   và `secret_key` riêng của database thử. Không dùng key của host demo.
+3. Khởi chạy rõ ràng từ CLI (ví dụ Bash trên Linux/macOS):
 
 ```bash
-php backend/tests/live-test.php
+YANGHOMESTAY_ALLOW_DISPOSABLE_WRITE_TESTS=1 php backend/tests/live-test.php
+YANGHOMESTAY_ALLOW_DISPOSABLE_WRITE_TESTS=1 php backend/tests/concurrency-test.php
 ```
 
-`backend/tests/concurrency-test.php` kiểm tra hai yêu cầu đặt cùng căn, cùng ngày.
-Kết quả mong đợi là một yêu cầu thành công và một xung đột.
-Bài này cần môi trường chạy được hai tiến trình PHP và database thử riêng.
+Thiếu opt-in hoặc cấu hình không trùng khớp thì script dừng trước khi nạp ứng dụng.
+Các biến môi trường Supabase thông thường không được dùng làm fallback cho hai script.
+Không chuẩn bị được endpoint local đúng yêu cầu thì bỏ qua hai script, không trỏ qua host khác.
+
+Suite concurrency truyền cùng một khoảng ngày tương lai cho hai tiến trình PHP;
+kết quả nghiệp vụ mong đợi là đúng một booking thành công và một phản hồi 409.
+Suite live vẫn có các fixture lịch và khuyến mãi gắn với seed cũ; cần cập nhật riêng
+trước khi dùng suite đó để đánh giá toàn bộ luồng hiện tại. Hai suite gọi service,
+không thay thế kiểm thử phiên đăng nhập qua HTTP.
+
+Chạy kiểm thử hàng rào an toàn mà không kết nối database:
+
+```bash
+php backend/tests/test-writable-test-guard.php
+```
 
 ## Các luồng cần thử trên trình duyệt
 
