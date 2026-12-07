@@ -35,3 +35,11 @@ Nếu rollback giao diện, giữ bảng receipt và các migration đã áp d�
 ## Chưa chứng minh hoặc chưa triển khai
 
 Không có payment intent/webhook/refund thật, hold hết hạn, quản lý tenant đầy đủ, QR check-in, bản đồ đồng bộ, travel planner hoặc analytics mới. Java backend nằm ở các nhánh riêng, chưa thay PHP. Managed Supabase gateway/Auth/Storage, Apache rewrite trên host thật, Docker demo và phát hành public của nhánh này cần nghiệm thu riêng. Kiểm tra accessibility tự động không thay thế screen reader/thiết bị thật; Lighthouse local không phải Core Web Vitals ngoài thực tế.
+
+## Hiệu năng mobile đã đo
+
+Lighthouse13.7.0 / Chrome158, mobile412px/DPR1.75, cache lạnh, simulated RTT150ms/1.638Mbps/CPU4× trên loopback: Performance97, Accessibility100, Best Practices100, SEO100; LCP2.333s, CLS0.01217, TBT0ms. Không đo field INP hoặc khẳng định kết quả hosting public.
+
+Đối chứng HTML cũ gần cùng thời điểm đạt94/LCP3.016s, benchmark3241.5 so với3446 của bản mới. Không quy toàn bộ thay đổi62→98 ở hai lượt đầu cho code vì tốc độ máy đã thay đổi lớn. Font ngoài16request→0, hero mobile266267→93059byte, tổng transfer giảm83904byte; byte font local tăng68115 và không có bằng chứng giảm thời gian style/layout. Giữ nguyên JPEG, cùng font family/weight, OFL và checksum. Không dùng containment để che nội dung.
+
+Nguồn: `docs/evidence/performance-20261207.json`. `npm run check` kiểm tra font/license/WebP và việc các trang dùng font local. Quét secret giữ mặc định; ngoại lệ chỉ đúng UUID fixture đã review trong đúng file, có positive controls chứng minh không nới toàn bộ rule/path.
