@@ -361,6 +361,27 @@ def exercise(url, sql):
     require(len(booking90["nights"]) == len(detail90["nights"]) == 90, "Booking/detail truncate the allowed stay")
     print("PASS: 90-night booking/detail complete; oversized creation rejected")
 
+    # Equal priority: SQL gives day_of_week precedence over a seasonal range.
+    # This fixture previously made the PHP quote disagree with the booking RPC.
+    parity_day = check_in + timedelta(days=300)
+    parity_end = parity_day + timedelta(days=1)
+    sql(f"""
+INSERT INTO public.rate_rules(unit_id,name,start_date,end_date,day_of_week,price,priority,updated_at) VALUES
+(301,'Season at equal priority','{parity_day}','{parity_end}',NULL,310000,50,'2026-08-22T01:00:00+07:00'),
+(301,'Weekday at equal priority',NULL,NULL,extract(dow from date '{parity_day}')::smallint+1,170000,50,'2026-08-21T19:00:00Z');
+""")
+    parity_body = {**payload, "check_in": parity_day.isoformat(), "check_out": parity_end.isoformat(),
+                   "idempotency_key": "c33023fb-4f86-48f7-a6cf-99d916994e80"}
+    parity_quote = a.request("booking-quote", 200, query={
+        "unit_id": 301, "check_in": parity_day.isoformat(), "check_out": parity_end.isoformat(), "guests": 2,
+    })["data"]
+    parity_booking = a.request("create-booking", 201, data=parity_body, csrf=a.csrf())["data"]
+    require(parity_quote["total_amount"] == parity_booking["total_amount"] == 180000,
+            "PHP quote and SQL booking disagree on equal-priority rule precedence")
+    require(parity_quote["nights"][0]["rate_rule_id"] == parity_booking["nights"][0]["rate_rule_id"],
+            "PHP quote and SQL booking choose different rate rule IDs")
+    print("PASS: equal-priority weekday/seasonal rule yields the same PHP quote and SQL booking price/rule")
+
 
 def main():
     for program in ("docker", "php", "openssl"):

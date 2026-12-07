@@ -243,3 +243,12 @@ for allowed in (long_booking,long_retry):
     assert allowed['subtotal'] == 9000000 and allowed['total_amount'] == 9020000
     assert query(f"SELECT count(*) FROM booking_nights WHERE booking_id={allowed['id']}") == "90"
 print("PASS 90-night boundary with complete price snapshots; 91-night/huge direct and keyed RPC rejected", flush=True)
+
+query(f"""
+INSERT INTO rate_rules(id,unit_id,name,start_date,end_date,day_of_week,price,priority,updated_at) VALUES
+(9900101,9000001,'CI seasonal at equal priority','{date(600)}','{date(601)}',NULL,310000,50,'2026-08-22T01:00:00+07:00'),
+(9900102,9000001,'CI weekday at equal priority',NULL,NULL,extract(dow from date '{date(600)}')::smallint+1,170000,50,'2026-08-21T19:00:00Z');
+""")
+parity_booking = json.loads(query("SET ROLE service_role; " + rpc(9000001,9000001,600,601)))
+assert parity_booking['total_amount'] == 190000 and parity_booking['nights'][0]['rate_rule_id'] == 9900102
+print("PASS PostgreSQL equal-priority weekday precedence fixture used by PHP quote parity tests", flush=True)
