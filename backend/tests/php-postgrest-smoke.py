@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run the real PHP customer API against disposable PostgREST and PostgreSQL."""
 
+import argparse
 import base64
 from contextlib import ExitStack
 from datetime import date, datetime, timedelta
@@ -107,8 +108,8 @@ INSERT INTO public.customers (id,full_name,email,phone,password_hash) VALUES
     (102,'Smoke B','fixture-b@example.invalid','0000000000','{password_hash}');
 INSERT INTO public.properties (id,code,name,slug)
     VALUES (201,'SMOKE','Smoke Property','smoke-property');
-INSERT INTO public.units (id,property_id,code,name,slug,base_price,cleaning_fee)
-    VALUES (301,201,'SMOKE-1','Smoke Unit','smoke-unit',100000,10000);
+INSERT INTO public.units (id,property_id,code,name,slug,base_price,cleaning_fee,featured)
+    VALUES (301,201,'SMOKE-1','Smoke Unit','smoke-unit',100000,10000,true);
 INSERT INTO public.rate_rules (unit_id,name,start_date,end_date,price,priority)
     VALUES (301,'First night',date(now() AT TIME ZONE 'Asia/Ho_Chi_Minh')+30,
             date(now() AT TIME ZONE 'Asia/Ho_Chi_Minh')+31,120000,10);
@@ -184,10 +185,14 @@ def tls_gateway(stack, directory, port):
     return server.server_port, cert
 
 
-def php_server(stack, directory, gateway, cert, token):
-    app, sessions = directory / "app", directory / "sessions"
-    app.mkdir()
+def php_server(stack, directory, gateway, cert, token, *, serve_site=False):
+    public, sessions = directory / "app", directory / "sessions"
+    app = public / "backend" if serve_site else public
+    app.mkdir(parents=True)
     sessions.mkdir()
+    if serve_site:
+        for folder in ("customer", "assets"):
+            shutil.copytree(ROOT / folder, public / folder)
     # Allowlist app source, never copy real local configuration, fixtures, or data.
     for name in ("bootstrap.php", "customer-api.php"):
         shutil.copyfile(ROOT / "backend" / name, app / name)
@@ -209,7 +214,7 @@ def php_server(stack, directory, gateway, cert, token):
     env.update({"NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"})
     server = subprocess.Popen(
         ["php", "-d", f"curl.cainfo={cert}", "-d", f"session.save_path={sessions}",
-         "-S", f"127.0.0.1:{port}", "-t", str(app)], env=env, stdout=log, stderr=log,
+         "-S", f"127.0.0.1:{port}", "-t", str(public)], env=env, stdout=log, stderr=log,
     )
 
     def stop():
@@ -222,7 +227,8 @@ def php_server(stack, directory, gateway, cert, token):
                 server.wait(timeout=5)
 
     stack.callback(stop)
-    url = f"http://127.0.0.1:{port}/customer-api.php"
+    origin = f"http://127.0.0.1:{port}"
+    url = origin + ("/backend/customer-api.php" if serve_site else "/customer-api.php")
 
     def serving():
         require(server.poll() is None, "PHP fixture server exited")
@@ -309,14 +315,22 @@ def exercise(url, sql):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--browser-output", type=Path, metavar="DIR", help="Run Chromium UI test and save evidence in DIR")
+    args = parser.parse_args()
     for program in ("docker", "php", "openssl"):
         require(shutil.which(program), f"Required local tool not found: {program}")
     with ExitStack() as stack:
         directory = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="yh-php-smoke-")))
         port, token, sql = database(stack, "yh-php-" + secrets.token_hex(8))
         gateway, cert = tls_gateway(stack, directory, port)
-        url = php_server(stack, directory, gateway, cert, token)
-        exercise(url, sql)
+        url = php_server(stack, directory, gateway, cert, token, serve_site=args.browser_output is not None)
+        if args.browser_output is None:
+            exercise(url, sql)
+        else:
+            from php_booking_browser import exercise_browser
+
+            exercise_browser(url.removesuffix("/backend/customer-api.php"), sql, args.browser_output, PASS)
 
 
 if __name__ == "__main__":
