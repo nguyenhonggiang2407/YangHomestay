@@ -86,3 +86,8 @@ các ca đồng thời/giá/quota. Phần retry quan sát transaction thứ hai 
 chứng minh hai phản hồi cùng một booking, fingerprint, quyền bảng/RPC, rollback
 và việc hủy/đổi giá không tạo lại đơn. Chỉ khởi chạy trên database mới dùng một lần;
 script từ chối database không rỗng và connection override.
+
+Giới hạn tài nguyên 90 đêm được thử tại 90/91 và ngày trả năm 9999 trong PHP
+thuần, API HTTP và cả RPC legacy/keyed. TLS gateway fixture đếm request chỉ theo
+đường dẫn: public quote quá dài phải trả 422 và số request Data API không đổi.
+Không suy ra phép đo load/capacity từ kiểm tra giới hạn đầu vào này.

@@ -11,6 +11,14 @@ thêm biên nhận thành công gắn với **khách trong Session + UUIDv4 củ
 Nó giữ nguyên RPC `create_booking_atomic` và cơ chế khóa theo căn của migration
 014; không chuyển backend và không thay dữ liệu booking cũ.
 
+Migration `016_booking_stay_limit.sql` thêm giới hạn **90 đêm cho yêu cầu mới**,
+trước mọi vòng lặp tính giá. PHP dùng `AvailabilityService::MAX_STAY_NIGHTS`;
+quote công khai, search, availability, create và helper tính giá thuần cùng kiểm
+tra giới hạn. RPC atomic cũ và wrapper có key cùng đi qua guard PostgreSQL.
+Thông báo PHP: `Mỗi lần đặt phòng tối đa 90 đêm.`. Booking/snapshot cũ không bị
+cắt ngắn hay đổi giá khi áp dụng migration; thay đổi chính sách cho khách ở dài
+hạn sau này cần cập nhật giới hạn và kiểm thử ở cả PHP, SQL và UI.
+
 ## Hợp đồng API
 
 `POST backend/customer-api.php?action=create-booking` cần Session khách và CSRF.
@@ -73,7 +81,7 @@ RPC. Function đặt `search_path` cố định. Quyền Session và CSRF vẫn 
 
 ## Migration, triển khai và rollback
 
-1. Sao lưu theo quy trình môi trường đích; áp dụng **015 sau 014** bằng tài khoản
+1. Sao lưu theo quy trình môi trường đích; áp dụng **015 sau 014, rồi 016** bằng tài khoản
    quản trị migration. Không chạy lại schema/seed trên database đang dùng.
 2. Xác nhận function/grant trên database thử, chạy PostgreSQL integration và
    PHP/PostgREST smoke. Đợi PostgREST reload schema trước khi cập nhật client.
@@ -99,6 +107,8 @@ bắt buộc idempotency cho mọi caller backend.
 - Khách khác, người chưa đăng nhập và role trực tiếp không được đọc nhầm dữ liệu.
 - Rollback không để lại booking/biên nhận một phần.
 - GET có body JSON cũng không được dispatch action ghi mà không kiểm tra CSRF.
+- Báo giá/booking 90 đêm phải có đủ 90 dòng; 91 đêm hoặc ngày trả năm 9999 phải
+  bị từ chối. Public quote vượt giới hạn không được gửi bất kỳ request Data API nào.
 
 **Tại sao chống trùng phòng chưa đủ?** Nó bảo vệ tồn phòng, nhưng không trả lại
 kết quả của yêu cầu đã thành công khi HTTP bị mất.

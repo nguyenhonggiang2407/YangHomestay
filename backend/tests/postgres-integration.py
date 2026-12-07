@@ -39,7 +39,14 @@ def rpc(customer, unit, start, end, promo=None, adults=2):
 
 assert query("SELECT current_database()") == "yanghomestay_ci"
 assert query("SELECT count(*) FROM pg_tables WHERE schemaname='public'") == "0", "DB must be empty"
-query("CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE ROLE service_role NOLOGIN BYPASSRLS;")
+query("""
+DO $$BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='anon') THEN CREATE ROLE anon NOLOGIN; END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='service_role') THEN CREATE ROLE service_role NOLOGIN BYPASSRLS; END IF;
+END$$;
+""")
+assert query("SELECT count(*) FROM pg_roles WHERE rolname IN ('anon','authenticated','service_role') AND NOT rolcanlogin AND NOT rolsuper AND NOT rolcreatedb AND NOT rolcreaterole AND rolbypassrls=(rolname='service_role')") == "3", "Unexpected fixture role privileges"
 for migration in sorted(MIGRATIONS.glob("[0-9][0-9][0-9]_*.sql")):
     result = subprocess.run(PSQL + ["-f", str(migration)], text=True, capture_output=True, timeout=60)
     assert result.returncode == 0, f"{migration.name}: {result.stderr}"
@@ -221,3 +228,18 @@ after_rollback = json.loads(query("SET ROLE service_role; " + retry_rpc(9000001,
 assert after_rollback['number_of_nights'] == 1
 assert query("SELECT count(*) FROM booking_requests WHERE idempotency_key='" + failed_key + "'") == "1"
 print("PASS failed/rolled-back attempts leave no receipt; valid retry succeeds atomically", flush=True)
+
+# Both trusted RPC entry points enforce the same bound before per-night SQL.
+query("SET ROLE service_role; " + rpc(9000001,9000001,100,191), "YB002")
+query("SET ROLE service_role; " + rpc(9000001,9000001,100,101).replace(date(101), "9999-12-31"), "YB002")
+limit_key = "6f2c7672-e780-46bb-a686-4265f8f2a38f"
+query("SET ROLE service_role; " + retry_rpc(9000001,9000002,100,191,limit_key), "YB002")
+query("SET ROLE service_role; " + retry_rpc(9000001,9000002,100,101,limit_key).replace(date(101), "9999-12-31"), "YB002")
+assert query("SELECT count(*) FROM booking_requests WHERE idempotency_key='" + limit_key + "'") == "0"
+long_booking = json.loads(query("SET ROLE service_role; " + rpc(9000001,9000001,100,190)))
+long_retry = json.loads(query("SET ROLE service_role; " + retry_rpc(9000001,9000002,100,190,limit_key)))
+for allowed in (long_booking,long_retry):
+    assert allowed['number_of_nights'] == len(allowed['nights']) == 90
+    assert allowed['subtotal'] == 9000000 and allowed['total_amount'] == 9020000
+    assert query(f"SELECT count(*) FROM booking_nights WHERE booking_id={allowed['id']}") == "90"
+print("PASS 90-night boundary with complete price snapshots; 91-night/huge direct and keyed RPC rejected", flush=True)

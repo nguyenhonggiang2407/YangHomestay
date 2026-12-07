@@ -17,6 +17,7 @@ require_once __DIR__ . '/../bootstrap.php';
  */
 final class AvailabilityService
 {
+    public const MAX_STAY_NIGHTS = 90;
     private SupabaseClient $db;
 
     public function __construct()
@@ -69,21 +70,24 @@ final class AvailabilityService
     /**
      * Validate dates thuần (testable). Trả message lỗi hoặc null nếu OK.
      */
-    public static function validateDates(string $checkIn, string $checkOut): ?string
+    public static function validateDates(string $checkIn, string $checkOut, bool $allowPast = false): ?string
     {
-        $d = DateTime::createFromFormat('Y-m-d', $checkIn);
+        $d = DateTimeImmutable::createFromFormat('!Y-m-d', $checkIn);
         if (!$d || $d->format('Y-m-d') !== $checkIn) {
             return 'Ngày nhận phòng không hợp lệ (YYYY-MM-DD).';
         }
-        $o = DateTime::createFromFormat('Y-m-d', $checkOut);
+        $o = DateTimeImmutable::createFromFormat('!Y-m-d', $checkOut);
         if (!$o || $o->format('Y-m-d') !== $checkOut) {
             return 'Ngày trả phòng không hợp lệ (YYYY-MM-DD).';
         }
         if ($checkOut <= $checkIn) {
             return 'Ngày trả phòng phải sau ngày nhận phòng.';
         }
+        if ($d->diff($o)->days > self::MAX_STAY_NIGHTS) {
+            return 'Mỗi lần đặt phòng tối đa ' . self::MAX_STAY_NIGHTS . ' đêm.';
+        }
         $today = (new DateTime('now', new DateTimeZone('Asia/Ho_Chi_Minh')))->format('Y-m-d');
-        if ($checkIn < $today) {
+        if (!$allowPast && $checkIn < $today) {
             return 'Ngày nhận phòng phải là hôm nay hoặc trong tương lai.';
         }
         return null;

@@ -94,5 +94,18 @@ echo "== 7. formatVnd ==\n";
 check('850.000 ₫', PricingService::formatVnd(850000) === '850.000 ₫');
 check('1.200.000 ₫', PricingService::formatVnd(1200000) === '1.200.000 ₫');
 
+echo "== 8. Giới hạn tính giá từng đêm ==\n";
+$end90 = (new DateTimeImmutable('2026-01-01'))->modify('+90 days')->format('Y-m-d');
+$bounded = PricingService::computeQuote($unit, [], '2026-01-01', $end90);
+check('90 đêm có đủ 90 snapshot và tổng giá đúng', count($bounded['nights']) === 90 && $bounded['subtotal'] === 90 * 850000);
+foreach ([(new DateTimeImmutable('2026-01-01'))->modify('+91 days')->format('Y-m-d'), '9999-12-31'] as $tooLong) {
+    try {
+        PricingService::computeQuote($unit, [], '2026-01-01', $tooLong);
+        check('không được tính giá khoảng vượt giới hạn', false);
+    } catch (ValidationException $error) {
+        check('từ chối trước khi lặp từng đêm, có lỗi ngày trả', isset($error->errors['check_out']));
+    }
+}
+
 echo "\n─── KẾT QUẢ: $pass pass / $fail fail ───\n";
 exit($fail === 0 ? 0 : 1);

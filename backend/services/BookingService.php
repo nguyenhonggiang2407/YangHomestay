@@ -43,7 +43,7 @@ final class BookingService
 
         // Keyed retries may occur after the original check-in date. Let the RPC
         // find an existing receipt first; it validates dates for every new booking.
-        $dateErr = $idempotencyKey === null ? AvailabilityService::validateDates($checkIn, $checkOut) : null;
+        $dateErr = AvailabilityService::validateDates($checkIn, $checkOut, $idempotencyKey !== null);
         if ($dateErr !== null) {
             return ['success' => false, 'message' => $dateErr, 'status' => 422];
         }

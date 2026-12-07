@@ -21,6 +21,7 @@ Database cho YangHomestay. Kiến trúc dữ liệu chính: **PROPERTY → UNIT 
 | `013_final_consistency_hardening.sql` | Sửa ánh xạ ảnh, claim view và booking demo | 13 |
 | `014_booking_concurrency_hardening.sql` | Khóa quota ưu đãi giữa các căn, ngày Việt Nam, mã booking dài | 14 |
 | `015_booking_idempotency.sql` | Biên nhận retry riêng tư theo khách/UUID, giữ RPC atomic cũ | 15 |
+| `016_booking_stay_limit.sql` | Giới hạn tạo mới 90 đêm trước vòng lặp giá, giữ snapshot cũ | 16 |
 
 `ERD.md` và `migration-notes.md` là tài liệu tham khảo.
 

@@ -161,6 +161,12 @@ final class PricingService
      */
     public static function computeQuote(array $unit, array $rules, string $checkIn, string $checkOut, ?array $promotion = null, ?int $guests = null): array
     {
+        // Protect the pure helper as well as the public quote endpoint. Historical
+        // dates remain usable for deterministic fixtures; malformed/huge stays do not.
+        $dateErr = AvailabilityService::validateDates($checkIn, $checkOut, true);
+        if ($dateErr !== null) {
+            throw new ValidationException($dateErr, ['check_out' => $dateErr]);
+        }
         $nights = [];
         $subtotal = 0;
         $d = new DateTimeImmutable($checkIn);

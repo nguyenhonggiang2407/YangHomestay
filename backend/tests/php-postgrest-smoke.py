@@ -34,8 +34,10 @@ MIGRATIONS = [
     "006_booking_rpc.sql", "007_search_support.sql", "009_security_hardening.sql",
     "014_booking_concurrency_hardening.sql",
     "015_booking_idempotency.sql",
+    "016_booking_stay_limit.sql",
 ]
 PASS = "Smoke fixture 7! no external account"
+DATA_API_REQUESTS = []  # Local fixture instrumentation: paths only, never headers or keys.
 
 
 def require(ok, message):
@@ -152,6 +154,7 @@ def tls_gateway(stack, directory, port):
             if not self.path.startswith("/rest/v1/"):
                 self.send_error(404)
                 return
+            DATA_API_REQUESTS.append(self.path.split("?", 1)[0])
             size = int(self.headers.get("Content-Length", "0"))
             data = self.rfile.read(size) if size else None
             headers = {k: v for k, v in self.headers.items()
@@ -297,6 +300,17 @@ def exercise(url, sql):
     a.request("booking-detail", 405, data={"id": 1}, csrf=a.csrf())
     print("PASS: authenticated GET bodies cannot dispatch mutations or bypass CSRF")
 
+    calls_before = len(DATA_API_REQUESTS)
+    for end in ((check_in + timedelta(days=91)).isoformat(), "9999-12-31"):
+        a.request("booking-quote", 422, query={"unit_id": 301, "check_in": payload["check_in"], "check_out": end})
+    require(len(DATA_API_REQUESTS) == calls_before, "Oversized public quote contacted the Data API before rejecting")
+    quote90 = a.request("booking-quote", 200, query={
+        "unit_id": 301, "check_in": payload["check_in"],
+        "check_out": (check_in + timedelta(days=90)).isoformat(), "guests": 2,
+    })["data"]
+    require(quote90["number_of_nights"] == len(quote90["nights"]) == 90, "90-night quote boundary failed")
+    print("PASS: 90-night quote accepted; 91-night and huge quote rejected before any Data API request")
+
     quote = a.request("booking-quote", 200, query={
         "unit_id": 301, "check_in": payload["check_in"], "check_out": payload["check_out"], "guests": 2,
     })["data"]
@@ -336,6 +350,16 @@ def exercise(url, sql):
     print("PASS: owner can cancel and the freed dates can be booked again")
     require(sql("SELECT count(*) FROM public.booking_requests;") == "2", "Retry keys are not scoped to each customer")
     print("PASS: cancellation replay does not rebook and another customer can use the same opaque key")
+
+    long_stay = {**payload, "check_in": (check_in + timedelta(days=100)).isoformat(),
+                 "check_out": (check_in + timedelta(days=190)).isoformat(),
+                 "idempotency_key": "a33023fb-4f86-48f7-a6cf-99d916994e80"}
+    a.request("create-booking", 422, data={**long_stay, "check_out": "9999-12-31"}, csrf=a.csrf())
+    a.request("create-booking", 422, data={**long_stay, "check_out": (check_in + timedelta(days=191)).isoformat()}, csrf=a.csrf())
+    booking90 = a.request("create-booking", 201, data=long_stay, csrf=a.csrf())["data"]
+    detail90 = a.request("booking-detail", 200, query={"id": booking90["id"]})["data"]
+    require(len(booking90["nights"]) == len(detail90["nights"]) == 90, "Booking/detail truncate the allowed stay")
+    print("PASS: 90-night booking/detail complete; oversized creation rejected")
 
 
 def main():
