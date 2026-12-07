@@ -1,0 +1,37 @@
+{
+  "source": "assets/images/homestays/hero-hanoi-boutique.jpg",
+  "sourceSha256": "2e296ce9620509a6bae227592f49a78ab6d1b16d2e2a9eabbffd0290f7d33fab",
+  "sourceDimensions": [
+    1800,
+    900
+  ],
+  "derivatives": [
+    {
+      "path": "assets/images/homestays/hero-hanoi-boutique.webp",
+      "dimensions": [
+        1800,
+        900
+      ],
+      "crop": null,
+      "bytes": 172726,
+      "sha256": "d535df5d055cb26f8b08c768ba219322722f5ebb1b455965cb30a4ab20918526",
+      "encoding": "Pillow WebP quality 82, method 6; source image retained"
+    },
+    {
+      "path": "assets/images/homestays/hero-hanoi-boutique-mobile.webp",
+      "dimensions": [
+        800,
+        900
+      ],
+      "crop": [
+        620,
+        0,
+        1420,
+        900
+      ],
+      "bytes": 92912,
+      "sha256": "98a824677df0a03fb8ea4aafab163d2835302d84b81f609b48b2370a18a3bc0c",
+      "encoding": "Pillow WebP quality 82, method 6; source image retained"
+    }
+  ]
+}

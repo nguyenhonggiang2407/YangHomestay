@@ -13,10 +13,8 @@
   <meta property="og:image" content="https://yanghomestay.helioho.st/assets/images/homestays/hero-hanoi-boutique.jpg">
   <meta name="theme-color" content="#1F2923">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -26,7 +24,10 @@
 
   <!-- HERO -->
   <section class="hero" id="hero">
-    <img class="hero-bg" src="../assets/images/homestays/hero-hanoi-boutique.jpg" alt="Phòng khách boutique ấm áp trong một căn homestay tại Hà Nội" fetchpriority="high" onerror="this.onerror=null;this.src='../assets/images/homestays/fallback/unit-fallback.jpg'">
+    <picture>
+      <source media="(max-width: 480px)" srcset="../assets/images/homestays/hero-hanoi-boutique-mobile.webp" type="image/webp">
+      <img class="hero-bg" src="../assets/images/homestays/hero-hanoi-boutique.webp" width="1800" height="900" decoding="async" alt="Phòng khách boutique ấm áp trong một căn homestay tại Hà Nội" fetchpriority="high" onerror="this.onerror=null;var source=this.parentElement.querySelector('source');if(source)source.remove();this.src='../assets/images/homestays/fallback/unit-fallback.jpg'">
+    </picture>
     <div class="hero-overlay"></div>
     <div class="container hero-inner">
       <span class="hero-kicker">HÀ NỘI · CURATED STAYS</span>
@@ -162,7 +163,7 @@
   <section class="section section-tight" id="story">
     <div class="container">
       <div class="story-block">
-        <div class="story-media"><img src="../assets/images/homestays/old-quarter-balcony-studio/cover.jpg" alt="Những căn homestay YangHomestay giữa lòng Hà Nội" loading="lazy" onerror="this.onerror=null;this.src='../assets/images/homestays/fallback/unit-fallback.jpg'"></div>
+        <div class="story-media"><img src="../assets/images/homestays/old-quarter-balcony-studio/cover.jpg" alt="Những căn homestay YangHomestay giữa lòng Hà Nội" loading="lazy" onerror="this.onerror=null;var source=this.parentElement.querySelector('source');if(source)source.remove();this.src='../assets/images/homestays/fallback/unit-fallback.jpg'"></div>
         <div class="story-text">
         <span class="eyebrow">Câu chuyện thương hiệu</span>
         <p>YangHomestay không chỉ giúp bạn tìm một nơi để ngủ.</p>
