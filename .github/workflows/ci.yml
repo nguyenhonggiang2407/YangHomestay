@@ -77,3 +77,28 @@ jobs:
         run: python3 -m py_compile backend/tests/php-postgrest-smoke.py
       - name: Exercise real PHP API through disposable PostgREST
         run: python3 backend/tests/php-postgrest-smoke.py
+
+  php-browser-booking:
+    name: Chromium booking on disposable PHP and PostgreSQL
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Chromium test runtime
+        run: |
+          python3 -m venv "$RUNNER_TEMP/yh-browser"
+          "$RUNNER_TEMP/yh-browser/bin/python" -m pip install playwright==1.59.0
+          "$RUNNER_TEMP/yh-browser/bin/python" -m playwright install --with-deps chromium
+      - name: Book and cancel through the real browser
+        run: |
+          "$RUNNER_TEMP/yh-browser/bin/python" backend/tests/php-postgrest-smoke.py --browser-output "$RUNNER_TEMP/yh-browser-evidence"
+      - name: Save screenshots from disposable fixtures
+        if: success()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: php-browser-booking-screenshots
+          path: ${{ runner.temp }}/yh-browser-evidence/*.png
+          if-no-files-found: error
+          retention-days: 14
