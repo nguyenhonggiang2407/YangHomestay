@@ -12,6 +12,10 @@ và Supabase PostgreSQL.
 Ảnh chụp từ ứng dụng đang chạy; ảnh căn trong ứng dụng là stock cho dữ liệu demo,
 không phải bằng chứng có phòng thật đang cho thuê. [Nguồn và phạm vi screenshot](docs/screenshots/README.md).
 
+## Video demo
+
+[Xem hoặc tải MP4 1080p](docs/demo/yanghomestay-1080p.mp4) · 78 giây quay luồng khách truy cập: xem danh sách homestay và chi tiết một căn. Không đăng nhập, gửi yêu cầu đặt phòng hay thanh toán.
+
 ## Chức năng
 
 - Tìm chỗ ở theo khu vực, ngày nhận/trả phòng và số khách.
