@@ -25,6 +25,7 @@ jobs:
           php backend/tests/test-availability.php
           php backend/tests/test-rbac.php
           php backend/tests/test-yangmatch-validation.php
+          php backend/tests/test-writable-test-guard.php
       - name: Verify Supabase HTTP connection reuse and request isolation
         run: python3 backend/tests/run-supabase-transport.py
       - name: Check browser script syntax
