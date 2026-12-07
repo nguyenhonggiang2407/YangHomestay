@@ -64,6 +64,7 @@ try {
     expectGuard(mkdir($root . '/tests', 0700) && mkdir($root . '/lib', 0700), 'made fixture directories');
     expectGuard(copy(__DIR__ . '/writable-test-guard.php', $root . '/tests/writable-test-guard.php'), 'copied guard');
     expectGuard(copy(__DIR__ . '/../lib/SupabaseClient.php', $root . '/lib/SupabaseClient.php'), 'copied config loader');
+    expectGuard(copy(__DIR__ . '/../lib/Security.php', $root . '/lib/Security.php'), 'copied config loader dependency');
     $fixture = $config;
     unset($fixture['secret_key']);
     expectGuard(file_put_contents($root . '/config.supabase.local.php', '<?php return ' . var_export($fixture, true) . ';') !== false, 'wrote partial config');
@@ -81,7 +82,7 @@ try {
     expectGuard(proc_close($child) === 78, 'missing config field cannot use fallback');
     expectGuard($stdout === '' && str_contains($stderr, 'Blocked:'), 'partial config stops at guard');
 } finally {
-    foreach (['config.supabase.local.php', 'tests/writable-test-guard.php', 'lib/SupabaseClient.php'] as $file) {
+    foreach (['config.supabase.local.php', 'tests/writable-test-guard.php', 'lib/SupabaseClient.php', 'lib/Security.php'] as $file) {
         if (is_file($root . '/' . $file)) {
             unlink($root . '/' . $file);
         }
