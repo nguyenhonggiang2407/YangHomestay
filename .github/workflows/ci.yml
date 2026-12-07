@@ -30,3 +30,34 @@ jobs:
           node --check customer/js/ui.js
           node --check admin/js/admin.js
           node --check staff/js/staff.js
+
+  postgres-integration:
+    name: PostgreSQL booking concurrency and permissions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: yanghomestay_ci
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-only-local-postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d yanghomestay_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGDATABASE: yanghomestay_ci
+      PGUSER: postgres
+      PGPASSWORD: ci-only-local-postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run isolated database migrations and booking checks
+        run: python3 backend/tests/postgres-integration.py
