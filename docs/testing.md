@@ -8,6 +8,9 @@ Chạy từ thư mục gốc của repository:
 php backend/tests/test-pricing.php
 php backend/tests/test-availability.php
 php backend/tests/test-rbac.php
+php backend/tests/test-writable-test-guard.php
+php backend/tests/test-customer-request-contract.php
+node --test customer/tests/*.test.cjs
 node --check customer/js/api.js
 node --check customer/js/ui.js
 node --check admin/js/admin.js
@@ -18,9 +21,16 @@ Ba bài kiểm tra PHP kiểm tra cách tính giá, khoảng ngày đặt phòng
 
 ## Kiểm tra với Supabase
 
-`backend/tests/live-test.php` gọi các service trên database đã cấu hình.
-Bài kiểm tra tạo tài khoản và booking thử, rồi dọn dữ liệu đó.
-Chỉ chạy trên database thử có bộ seed tương ứng:
+`backend/tests/live-test.php` gọi các service và có ghi/xóa dữ liệu. Nó và mọi
+worker của `concurrency-test.php` từ chối trước bootstrap, trừ khi chạy CLI,
+`YANGHOMESTAY_ALLOW_DISPOSABLE_WRITE_TESTS=1`, file cấu hình local có đúng
+`url=https://127.0.0.1:54321`, `environment=isolated-test` và khóa fixture riêng.
+Không fallback khóa/URL từ biến deployment. TLS vẫn phải xác minh được chứng chỉ
+loopback bằng CA riêng. Đây phải là Supabase/PostgREST fixture mới dùng một lần,
+không phải project cloud hay database production. Fixture ngày/ưu đãi của live
+suite còn cần làm mới trước khi kết luận toàn suite nghiệp vụ đạt.
+
+Sau khi thiết lập fixture đúng điều kiện:
 
 ```bash
 php backend/tests/live-test.php
@@ -59,6 +69,20 @@ từ Docker Hub. Container, mạng, cấu hình và session dùng một lần.
 
 Hai phiên HTTP độc lập kiểm tra CSRF/đăng nhập, xoay session, báo giá phía
 server, lưu booking và từng đêm, chặn đơn trùng, quyền sở hữu, hủy và đặt lại
-khoảng vừa giải phóng. Đây là bài smoke **API khách hàng** với PHP built-in
+khoảng vừa giải phóng. Migration 015 được áp dụng để kiểm tra key sai định dạng,
+payload xung đột, replay sau đổi giá/hủy và cách ly key giữa hai khách; các action
+ghi còn được thử bằng GET có JSON body. Đây là bài smoke **API khách hàng** với PHP built-in
 server và PostgREST thật, không phải kiểm thử Apache, browser UI, hệ thống
 Supabase cloud (gồm gateway/Auth/Storage), hoặc giao dịch production.
+
+Runner sao chép mã PHP được cho phép và assets/customer vào docroot tạm, không
+sao chép cấu hình thật. Nếu đã cài browser test dependencies, đặt
+`YANGHOMESTAY_BROWSER_SMOKE=1` để gọi `customer/tests/browser-smoke.cjs` khi stack
+thật vẫn còn sống; test nhận duy nhất `YANGHOMESTAY_TEST_BASE_URL` loopback.
+
+`backend/tests/postgres-integration.py` dùng `psql`, database rỗng tên
+`yanghomestay_ci` tại `PGHOST=127.0.0.1`, áp dụng mọi migration đánh số và chạy
+các ca đồng thời/giá/quota. Phần retry quan sát transaction thứ hai chờ khóa,
+chứng minh hai phản hồi cùng một booking, fingerprint, quyền bảng/RPC, rollback
+và việc hủy/đổi giá không tạo lại đơn. Chỉ khởi chạy trên database mới dùng một lần;
+script từ chối database không rỗng và connection override.

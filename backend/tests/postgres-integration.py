@@ -44,7 +44,7 @@ for migration in sorted(MIGRATIONS.glob("[0-9][0-9][0-9]_*.sql")):
     result = subprocess.run(PSQL + ["-f", str(migration)], text=True, capture_output=True, timeout=60)
     assert result.returncode == 0, f"{migration.name}: {result.stderr}"
     print("Applied", migration.name, flush=True)
-query("GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role; GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA public TO anon,authenticated,service_role; GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA public TO service_role;")
+query("GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role; GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA public TO anon,authenticated,service_role; GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA public TO service_role; REVOKE ALL ON public.booking_requests FROM PUBLIC,anon,authenticated,service_role;")
 query("""
 INSERT INTO customers(id,full_name,email,phone,password_hash) VALUES
 (9000001,'CI Guest A','ci-a@example.invalid','0900000001','test-fixture-not-a-login'),
@@ -130,3 +130,94 @@ ref1 = json.loads(query("SET ROLE service_role; " + rpc(9000001,9000001,30,31)))
 ref2 = json.loads(query("SET ROLE service_role; " + rpc(9000002,9000002,30,31)))["booking_reference"]
 assert ref1.endswith("10000") and ref2.endswith("10001") and ref1 != ref2, (ref1,ref2)
 print("PASS five-digit reference sequence; all PostgreSQL integration checks passed", flush=True)
+
+
+def quoted(value):
+    return "NULL" if value is None else "'" + str(value).replace("'", "''") + "'"
+
+
+def retry_rpc(customer, unit, start, end, key, *, adults=2, children=0, notes=None, promo=None):
+    return (f"SELECT public.create_booking_idempotent({customer}::bigint,{unit}::bigint,"
+            f"'{date(start)}'::date,'{date(end)}'::date,{quoted(key)}::uuid,"
+            f"{adults}::smallint,{children}::smallint,{quoted(notes)},{quoted(promo)});")
+
+
+key = "8f2c7672-e780-46bb-a686-4265f8f2a38f"
+for role in ("anon", "authenticated"):
+    query(f"SET ROLE {role}; " + retry_rpc(9000001,9000001,40,42,key), "42501")
+    query(f"SET ROLE {role}; SELECT * FROM public.booking_requests", "42501")
+query("SET ROLE service_role; SELECT * FROM public.booking_requests", "42501")
+assert query("SELECT relrowsecurity FROM pg_class WHERE oid='public.booking_requests'::regclass") == "t"
+print("PASS private retry receipts and denied direct anonymous/authenticated RPC access", flush=True)
+
+# Observe the second independent session waiting for the first uncommitted
+# receipt. Both callers receive the exact same committed booking, not a conflict.
+first = subprocess.Popen(PSQL, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                         text=True, bufsize=1)
+try:
+    first.stdin.write("BEGIN; SET ROLE service_role;\n" + retry_rpc(9000001,9000001,40,42,key)
+                      + "\n\\echo RECEIPT_CREATED\n")
+    first.stdin.flush()
+    receipt = json.loads(first.stdout.readline().strip())
+    assert first.stdout.readline().strip() == "RECEIPT_CREATED"
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        second = pool.submit(query, "SET ROLE service_role; " + retry_rpc(9000001,9000001,40,42,key))
+        import time
+        deadline = time.monotonic() + 5
+        blocked = False
+        while not second.done() and time.monotonic() < deadline:
+            blocked = query("SELECT count(*) FROM pg_stat_activity WHERE wait_event_type='Lock' AND query LIKE '%create_booking_idempotent(9000001%'") != "0"
+            if blocked:
+                break
+            time.sleep(0.05)
+        first.stdin.write("COMMIT;\n\\q\n")
+        first.stdin.flush()
+        replay = json.loads(second.result(timeout=30))
+    assert blocked, "No actual retry lock contention observed"
+    assert replay == receipt, (receipt,replay)
+finally:
+    if first.poll() is None:
+        first.terminate()
+    first.communicate(timeout=10)
+assert query(f"SELECT count(*) FROM bookings WHERE unit_id=9000001 AND check_in='{date(40)}'") == "1"
+assert query("SELECT count(*) FROM booking_requests") == "1"
+assert query(f"SELECT count(*) FROM booking_nights WHERE booking_id={receipt['id']}") == "2"
+print("PASS observed same-key lock contention: two accepted responses, one booking and one receipt", flush=True)
+
+# The key binds all booking-affecting input, excluding untrusted client totals.
+for changed in (
+    retry_rpc(9000001,9000002,40,42,key),
+    retry_rpc(9000001,9000001,41,42,key),
+    retry_rpc(9000001,9000001,40,43,key),
+    retry_rpc(9000001,9000001,40,42,key,adults=1),
+    retry_rpc(9000001,9000001,40,42,key,children=1),
+    retry_rpc(9000001,9000001,40,42,key,notes="changed"),
+    retry_rpc(9000001,9000001,40,42,key,promo="CI-ONE"),
+):
+    query("SET ROLE service_role; " + changed, "YB009")
+assert query("SELECT count(*) FROM booking_requests") == "1"
+other = json.loads(query("SET ROLE service_role; " + retry_rpc(9000002,9000002,40,42,key)))
+assert other['id'] != receipt['id'] and other['customer_id'] == 9000002
+print("PASS payload mismatch rejected and identical keys isolated by customer", flush=True)
+
+# Replay is an immutable acceptance receipt even if price and live status change.
+query("UPDATE units SET base_price=999999 WHERE id=9000001")
+query(f"UPDATE bookings SET status='cancelled' WHERE id={receipt['id']}")
+assert json.loads(query("SET ROLE service_role; " + retry_rpc(9000001,9000001,40,42,key))) == receipt
+assert query(f"SELECT status || ':' || total_amount FROM bookings WHERE id={receipt['id']}") == "cancelled:220000"
+query("UPDATE customers SET status='blocked' WHERE id=9000001")
+query("SET ROLE service_role; " + retry_rpc(9000001,9000001,40,42,key), "YB008")
+query("UPDATE customers SET status='active' WHERE id=9000001; UPDATE units SET base_price=100000 WHERE id=9000001")
+print("PASS price/cancellation do not recreate a booking; inactive customer replay denied", flush=True)
+
+# Invalid/failed/rolled-back attempts leave no receipt and do not consume a key.
+failed_key = "b6f8dc5d-55a5-4d13-b4c7-678b4a7230bb"
+query("SET ROLE service_role; " + retry_rpc(9000001,9000001,50,50,failed_key), "YB002")
+query("SET ROLE service_role; " + retry_rpc(9000001,9000001,50,51,None), "YB010")
+query("SET ROLE service_role; " + retry_rpc(9000001,9000001,50,51,"00000000-0000-0000-0000-000000000000"), "YB010")
+query("BEGIN; SET ROLE service_role; " + retry_rpc(9000001,9000001,50,51,failed_key) + " ROLLBACK;")
+assert query("SELECT count(*) FROM booking_requests WHERE idempotency_key='" + failed_key + "'") == "0"
+after_rollback = json.loads(query("SET ROLE service_role; " + retry_rpc(9000001,9000001,50,51,failed_key)))
+assert after_rollback['number_of_nights'] == 1
+assert query("SELECT count(*) FROM booking_requests WHERE idempotency_key='" + failed_key + "'") == "1"
+print("PASS failed/rolled-back attempts leave no receipt; valid retry succeeds atomically", flush=True)

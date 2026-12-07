@@ -34,11 +34,16 @@ final class BookingService
             $checkOut = Validation::date('check_out', $data['check_out'] ?? '');
             $adults   = Validation::intInRange('adults', $data['adults'] ?? 1, 1, 20, 'số người lớn');
             $children = Validation::intInRange('children', $data['children'] ?? 0, 0, 20, 'số trẻ em');
+            $idempotencyKey = array_key_exists('idempotency_key', $data)
+                ? Validation::uuidV4('idempotency_key', $data['idempotency_key'])
+                : null;
         } catch (ValidationException $e) {
             return ['success' => false, 'message' => $e->getMessage(), 'errors' => $e->errors, 'status' => 422];
         }
 
-        $dateErr = AvailabilityService::validateDates($checkIn, $checkOut);
+        // Keyed retries may occur after the original check-in date. Let the RPC
+        // find an existing receipt first; it validates dates for every new booking.
+        $dateErr = $idempotencyKey === null ? AvailabilityService::validateDates($checkIn, $checkOut) : null;
         if ($dateErr !== null) {
             return ['success' => false, 'message' => $dateErr, 'status' => 422];
         }
@@ -57,7 +62,14 @@ final class BookingService
             'p_promotion_code'   => $promoCode !== '' ? $promoCode : null,
         ];
 
-        $res = $this->db->rpc('create_booking_atomic', $params);
+        // Legacy clients remain compatible. New clients keep one key per unchanged
+        // booking draft so a lost HTTP response can be retried safely.
+        $rpc = 'create_booking_atomic';
+        if ($idempotencyKey !== null) {
+            $rpc = 'create_booking_idempotent';
+            $params['p_idempotency_key'] = $idempotencyKey;
+        }
+        $res = $this->db->rpc($rpc, $params);
 
         if ($res['ok']) {
             return ['success' => true, 'message' => 'Đã tạo yêu cầu đặt chỗ', 'data' => $res['data'], 'status' => 201];
@@ -93,6 +105,10 @@ final class BookingService
                 return ['success' => false, 'message' => 'Mã ưu đãi đã hết lượt sử dụng.', 'status' => 422];
             case 'YB008':
                 return ['success' => false, 'message' => 'Phiên đăng nhập không hợp lệ.', 'status' => 401];
+            case 'YB009':
+                return ['success' => false, 'message' => 'Yêu cầu này đã được gửi với thông tin khác. Vui lòng tải lại đơn đặt trước khi tiếp tục.', 'status' => 409];
+            case 'YB010':
+                return ['success' => false, 'message' => 'Mã gửi lại yêu cầu không hợp lệ. Vui lòng tải lại trang đặt phòng.', 'status' => 422];
         }
 
         Security::logError('booking', 'rpc_error', ['status' => $res['status'], 'code' => $code]);

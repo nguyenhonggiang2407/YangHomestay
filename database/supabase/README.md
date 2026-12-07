@@ -19,12 +19,14 @@ Database cho YangHomestay. Kiến trúc dữ liệu chính: **PROPERTY → UNIT 
 | `011_gallery_capacity_logic_fix.sql` | Gallery và sức chứa | 11 |
 | `012_production_polish.sql` | Gallery canonical và mã căn | 12 |
 | `013_final_consistency_hardening.sql` | Sửa ánh xạ ảnh, claim view và booking demo | 13 |
+| `014_booking_concurrency_hardening.sql` | Khóa quota ưu đãi giữa các căn, ngày Việt Nam, mã booking dài | 14 |
+| `015_booking_idempotency.sql` | Biên nhận retry riêng tư theo khách/UUID, giữ RPC atomic cũ | 15 |
 
 `ERD.md` và `migration-notes.md` là tài liệu tham khảo.
 
 ## 2. Import
 
-Fresh development database: chạy `001` → `013` theo đúng thứ tự trong Supabase SQL Editor.
+Fresh development database: chạy mọi migration đánh số theo đúng thứ tự trong Supabase SQL Editor.
 
 > `002_seed.sql` có reset/TRUNCATE dữ liệu development. **Không chạy lại seed trên production có dữ liệu thật.**
 

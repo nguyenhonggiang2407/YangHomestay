@@ -33,6 +33,7 @@ MIGRATIONS = [
     "001_schema.sql", "003_indexes.sql", "004_rls.sql", "005_functions.sql",
     "006_booking_rpc.sql", "007_search_support.sql", "009_security_hardening.sql",
     "014_booking_concurrency_hardening.sql",
+    "015_booking_idempotency.sql",
 ]
 PASS = "Smoke fixture 7! no external account"
 
@@ -101,6 +102,7 @@ GRANT anon, service_role TO yh_authenticator;
     sql(f"""
 GRANT USAGE ON SCHEMA public TO anon, service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO service_role;
+REVOKE ALL ON public.booking_requests FROM PUBLIC, anon, authenticated, service_role;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO service_role;
 INSERT INTO public.customers (id,full_name,email,phone,password_hash) VALUES
     (101,'Smoke A','fixture-a@example.invalid','0000000000','{password_hash}'),
@@ -188,14 +190,18 @@ def php_server(stack, directory, gateway, cert, token):
     app, sessions = directory / "app", directory / "sessions"
     app.mkdir()
     sessions.mkdir()
+    backend = app / "backend"
+    backend.mkdir()
     # Allowlist app source, never copy real local configuration, fixtures, or data.
     for name in ("bootstrap.php", "customer-api.php"):
-        shutil.copyfile(ROOT / "backend" / name, app / name)
+        shutil.copyfile(ROOT / "backend" / name, backend / name)
     for folder in ("lib", "services"):
-        (app / folder).mkdir()
+        (backend / folder).mkdir()
         for file in (ROOT / "backend" / folder).glob("*.php"):
-            shutil.copyfile(file, app / folder / file.name)
-    (app / "config.supabase.local.php").write_text(
+            shutil.copyfile(file, backend / folder / file.name)
+    for folder in ("customer", "assets"):
+        shutil.copytree(ROOT / folder, app / folder, ignore=shutil.ignore_patterns("tests", ".*"))
+    (backend / "config.supabase.local.php").write_text(
         "<?php return ['url' => 'https://127.0.0.1:" + str(gateway)
         + "', 'secret_key' => '" + token + "', 'environment' => 'isolated-test'];\n",
         encoding="utf-8",
@@ -205,7 +211,7 @@ def php_server(stack, directory, gateway, cert, token):
         port = reserve.getsockname()[1]
     log = stack.enter_context((directory / "php.log").open("w+", encoding="utf-8"))
     # Do not inherit application configuration or proxy variables.
-    env = {key: os.environ[key] for key in ("PATH", "HOME") if key in os.environ}
+    env = {key: os.environ[key] for key in ("PATH", "HOME", "SYSTEMROOT", "TEMP", "TMP") if key in os.environ}
     env.update({"NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"})
     server = subprocess.Popen(
         ["php", "-d", f"curl.cainfo={cert}", "-d", f"session.save_path={sessions}",
@@ -222,7 +228,7 @@ def php_server(stack, directory, gateway, cert, token):
                 server.wait(timeout=5)
 
     stack.callback(stop)
-    url = f"http://127.0.0.1:{port}/customer-api.php"
+    url = f"http://127.0.0.1:{port}/backend/customer-api.php"
 
     def serving():
         require(server.poll() is None, "PHP fixture server exited")
@@ -242,7 +248,7 @@ class BrowserSession:
         self.cookies = CookieJar()
         self.client = build_opener(ProxyHandler({}), HTTPCookieProcessor(self.cookies))
 
-    def request(self, action, status, *, query=None, data=None, csrf=None):
+    def request(self, action, status, *, query=None, data=None, csrf=None, method=None):
         params = urlencode({"action": action, **(query or {})})
         headers = {"Accept": "application/json"}
         if data is not None:
@@ -251,7 +257,7 @@ class BrowserSession:
             headers["X-CSRF-Token"] = csrf
         request = Request(self.base + "?" + params,
                           data=json.dumps(data).encode() if data is not None else None,
-                          headers=headers)
+                          headers=headers, method=method)
         try:
             response = self.client.open(request, timeout=20)
         except HTTPError as error:
@@ -276,13 +282,20 @@ def exercise(url, sql):
     a, b = BrowserSession(url), BrowserSession(url)
     check_in = datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date() + timedelta(days=30)
     check_out: date = check_in + timedelta(days=2)
-    payload = {"unit_id": 301, "check_in": check_in.isoformat(), "check_out": check_out.isoformat(), "adults": 2}
+    payload = {"unit_id": 301, "check_in": check_in.isoformat(), "check_out": check_out.isoformat(), "adults": 2,
+               "idempotency_key": "b33823fb-4f86-48f7-a6cf-99d916994e80"}
     a.request("login", 419, data={"email": "fixture-a@example.invalid", "password": PASS})
     a.request("create-booking", 401, data=payload, csrf=a.csrf())
     a.login("fixture-a@example.invalid")
     b.login("fixture-b@example.invalid")
     require(a.request("check-auth", 200).get("authenticated") is True, "PHP login session not active")
     print("PASS: missing CSRF and guest booking rejected; real PHP sessions rotate at login")
+
+    for action in ("update-profile", "change-password", "create-booking", "cancel-booking",
+                   "add-favorite", "remove-favorite", "create-review", "logout"):
+        a.request(action, 405, data={"id": 1}, method="GET")
+    a.request("booking-detail", 405, data={"id": 1}, csrf=a.csrf())
+    print("PASS: authenticated GET bodies cannot dispatch mutations or bypass CSRF")
 
     quote = a.request("booking-quote", 200, query={
         "unit_id": 301, "check_in": payload["check_in"], "check_out": payload["check_out"], "guests": 2,
@@ -295,6 +308,19 @@ def exercise(url, sql):
     require(sql("SELECT count(*), min(total_amount) FROM public.bookings;") == "1|230000", "Booking not persisted as expected")
     print("PASS: PHP quote and booking agree; client amount ignored and price persists in PostgreSQL")
 
+    for invalid_key in (None, "", 42, [], "bad", "00000000-0000-0000-0000-000000000000"):
+        a.request("create-booking", 422, data={**payload, "idempotency_key": invalid_key}, csrf=a.csrf())
+    for changed in ({"unit_id": 302}, {"adults": 1}, {"children": 1},
+                    {"special_requests": "Different request"}, {"promotion_code": "OTHER"},
+                    {"check_out": (check_out + timedelta(days=1)).isoformat()}):
+        a.request("create-booking", 409, data={**payload, **changed}, csrf=a.csrf())
+    sql("UPDATE public.units SET base_price=999999 WHERE id=301;")
+    replayed = a.request("create-booking", 201, data={**payload, "total_amount": 99}, csrf=a.csrf())["data"]
+    require(replayed == booked, "Retry did not preserve original price/booking snapshot")
+    require(sql("SELECT count(*) FROM public.bookings;") == "1", "Retry created another booking")
+    sql("UPDATE public.units SET base_price=100000 WHERE id=301;")
+    print("PASS: same-key HTTP retry replays one receipt; invalid keys/payload changes rejected")
+
     b.request("booking-detail", 404, query={"id": booking_id})
     b.request("cancel-booking", 404, data={"id": booking_id}, csrf=b.csrf())
     b.request("create-booking", 409, data=payload, csrf=b.csrf())
@@ -302,10 +328,14 @@ def exercise(url, sql):
     a.request("cancel-booking", 200, data={"id": booking_id, "reason": "Disposable fixture"}, csrf=a.csrf())
     require(a.request("booking-detail", 200, query={"id": booking_id})["data"]["status"] == "cancelled",
             "Cancellation not reflected in booking detail")
+    require(a.request("create-booking", 201, data=payload, csrf=a.csrf())["data"] == booked,
+            "Retry after cancellation recreated the booking")
     b.request("create-booking", 201, data=payload, csrf=b.csrf())
     require(sql("SELECT string_agg(status, ',' ORDER BY id) FROM public.bookings;") == "cancelled,pending",
             "Cancellation did not free availability")
     print("PASS: owner can cancel and the freed dates can be booked again")
+    require(sql("SELECT count(*) FROM public.booking_requests;") == "2", "Retry keys are not scoped to each customer")
+    print("PASS: cancellation replay does not rebook and another customer can use the same opaque key")
 
 
 def main():
@@ -317,6 +347,13 @@ def main():
         gateway, cert = tls_gateway(stack, directory, port)
         url = php_server(stack, directory, gateway, cert, token)
         exercise(url, sql)
+        # Optional browser assertions run while the same real stack is alive.
+        # Only a fixed repository test script is executed; the URL contains no key.
+        if os.environ.get("YANGHOMESTAY_BROWSER_SMOKE") == "1":
+            browser_env = dict(os.environ)
+            browser_env["YANGHOMESTAY_TEST_BASE_URL"] = url.removesuffix("/backend/customer-api.php")
+            subprocess.run(["node", str(ROOT / "customer" / "tests" / "browser-smoke.cjs")],
+                           env=browser_env, check=True, timeout=180)
 
 
 if __name__ == "__main__":
