@@ -51,6 +51,28 @@ Chạy kiểm thử hàng rào an toàn mà không kết nối database:
 php backend/tests/test-writable-test-guard.php
 ```
 
+## PostgreSQL dùng một lần: kiểm thử RPC đặt phòng
+
+Trên Linux có Python 3 và Docker Engine cục bộ tại `/var/run/docker.sock`,
+chạy từ gốc repository:
+
+```bash
+python3 backend/tests/test-postgres-booking.py
+```
+
+Script dùng image `postgres:17`, tạo container có tên riêng, không gắn thư mục máy,
+không công bố cổng và không kết nối mạng. Không đọc `.env`, Supabase URL hay
+khóa từ môi trường. Chỉ nạp migration 001/003–007/009 và dữ liệu mẫu tổng hợp
+vào đúng database mới; không chạy seed production. Image cần có sẵn hoặc tải
+được từ Docker Registry. Dữ liệu và container được dọn sau khi chạy.
+
+Kiểm tra quyền gọi RPC và cờ RLS, từ chối ngày quá khứ và vượt sức chứa,
+hai kết nối DB tranh cùng căn (phải quan sát được một kết nối chờ advisory lock),
+giá từng đêm và tổng tiền lưu trong DB, và hai kỳ thuê tiếp giáp. Đây là kiểm thử
+**PostgreSQL trực tiếp** với vai trò Supabase giả lập. Không xác nhận PostgREST,
+phiên PHP/CSRF, các chính sách đang chạy trên cloud hay luồng browser đã đăng nhập.
+Dùng phần Supabase cục bộ phía trên cho bước tích hợp tiếp theo.
+
 ## Các luồng cần thử trên trình duyệt
 
 - Tìm theo ngày, khu vực và số khách.
