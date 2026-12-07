@@ -26,13 +26,13 @@ foreach ([null, '', 1, [], true, 'not-a-uuid', $key . "\n", ' ' . $key,
     }
 }
 
-function dispatch(string $action, string $method, int $expected): void
+function dispatch(string $action, string $method, int $expected, string $controller = 'customer-api.php'): void
 {
     // argv avoids shell interpolation and invokes the actual controller, rather
     // than reproducing its allowlist in a fake service.
     $source = 'register_shutdown_function(static function () { fwrite(STDERR, "HTTP_STATUS=" . http_response_code()); });'
         . '$_SERVER["REQUEST_METHOD"]=$argv[2]; $_GET["action"]=$argv[3]; require $argv[1];';
-    $process = proc_open([PHP_BINARY, '-r', $source, __DIR__ . '/../customer-api.php', $method, $action],
+    $process = proc_open([PHP_BINARY, '-r', $source, __DIR__ . '/../' . $controller, $method, $action],
         [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
     expectContract(is_resource($process), 'PHP dispatch subprocess started');
     fclose($pipes[0]);
@@ -58,4 +58,19 @@ foreach (['get-csrf','check-auth','properties','property-detail','units','unit-d
 }
 dispatch('get-csrf', 'GET', 200);
 dispatch('unknown-action', 'GET', 404);
-echo "Customer request contract: {$checks} checks passed (UUID validation and actual method/CSRF dispatch; no DB).\n";
+foreach (['login','logout','admin-booking-status','admin-booking-payment','admin-review-moderate',
+          'admin-contact-status','admin-property-save','admin-property-status','admin-unit-save',
+          'admin-unit-status','admin-rate-rule-save','admin-rate-rule-delete','admin-promotion-save',
+          'internal-account-save','internal-account-status'] as $action) {
+    dispatch($action, 'GET', 405, 'api.php');
+    dispatch($action, 'HEAD', 405, 'api.php');
+    dispatch($action, 'POST', 419, 'api.php');
+}
+foreach (['get-csrf','check-auth','dashboard','calendar','revenue','admin-bookings','admin-booking-detail',
+          'admin-customers','admin-reviews','admin-contacts','admin-properties','admin-property-get',
+          'admin-units','admin-unit-get','admin-rate-rules','admin-promotions','operations-today',
+          'internal-accounts','audit-logs','system-settings'] as $action) {
+    dispatch($action, 'POST', 405, 'api.php');
+}
+dispatch('get-csrf', 'GET', 200, 'api.php');
+echo "Customer/admin request contract: {$checks} checks passed (UUID validation and actual method/CSRF dispatch; no DB).\n";

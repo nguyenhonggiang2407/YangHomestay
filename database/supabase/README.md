@@ -22,6 +22,7 @@ Database cho YangHomestay. Kiến trúc dữ liệu chính: **PROPERTY → UNIT 
 | `014_booking_concurrency_hardening.sql` | Khóa quota ưu đãi giữa các căn, ngày Việt Nam, mã booking dài | 14 |
 | `015_booking_idempotency.sql` | Biên nhận retry riêng tư theo khách/UUID, giữ RPC atomic cũ | 15 |
 | `016_booking_stay_limit.sql` | Giới hạn tạo mới 90 đêm trước vòng lặp giá, giữ snapshot cũ | 16 |
+| `017_disable_shared_seed_accounts.sql` | Vô hiệu hóa đúng tài khoản nội bộ seed còn hash chia sẻ, giữ tài khoản đã đổi mật khẩu | 17 |
 
 `ERD.md` và `migration-notes.md` là tài liệu tham khảo.
 
@@ -58,15 +59,10 @@ Bảng `admins` dùng 3 role:
 
 Password là bcrypt, tương thích `password_hash()` / `password_verify()` ở PHP. Không lưu plaintext password.
 
-Demo seed:
-
-```text
-admin   / admin123   / super_admin
-manager / manager123 / manager
-staff   / staff123   / staff
-```
-
-Đổi demo passwords trước production.
+Sau migration 017, ba tài khoản seed nội bộ không còn đăng nhập được bằng
+credential chia sẻ nếu định danh và hash vẫn khớp seed gốc. Tài khoản đã đổi hash
+hoặc tài khoản riêng không bị đổi. Thiết lập quản trị viên bằng credential riêng
+trước khi mở demo công khai; xem [bootstrap và kiểm chứng](../../docs/secure-admin-bootstrap.md).
 
 ## 4. RLS architecture
 

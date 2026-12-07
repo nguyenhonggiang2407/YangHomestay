@@ -52,6 +52,21 @@ for migration in sorted(MIGRATIONS.glob("[0-9][0-9][0-9]_*.sql")):
     assert result.returncode == 0, f"{migration.name}: {result.stderr}"
     print("Applied", migration.name, flush=True)
 query("GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role; GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA public TO anon,authenticated,service_role; GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA public TO service_role; REVOKE ALL ON public.booking_requests FROM PUBLIC,anon,authenticated,service_role;")
+assert query("SELECT count(*) FROM admins WHERE id IN (1,2,3) AND status='inactive'") == "3", "Shared privileged seed accounts must be inactive"
+rotated_hash = subprocess.run(["php", "-r", "echo password_hash(bin2hex(random_bytes(32)), PASSWORD_BCRYPT);"],
+                              text=True, capture_output=True, check=True, timeout=15).stdout
+assert rotated_hash.startswith("$2y$"), "Fixture bcrypt hash not generated"
+query(f"UPDATE admins SET password_hash='{rotated_hash}',status='active' WHERE id=2;")
+query("UPDATE admins SET email='custom-staff@example.invalid',status='active' WHERE id=3;")
+query("UPDATE admins SET username='ci-renamed-admin',status='active' WHERE id=1;")
+query("INSERT INTO admins(id,username,email,password_hash,full_name,role) SELECT 9900201,'ci-custom-owner','ci-owner@example.invalid',password_hash,'CI custom owner','super_admin' FROM admins WHERE id=1")
+admin_digest = query("SELECT md5(string_agg(row_to_json(a)::text,'|' ORDER BY id)) FROM admins a")
+booking_digest = query("SELECT md5(string_agg(row_to_json(b)::text,'|' ORDER BY id)) FROM bookings b")
+query((MIGRATIONS / "017_disable_shared_seed_accounts.sql").read_text(encoding="utf-8"))
+assert query("SELECT md5(string_agg(row_to_json(a)::text,'|' ORDER BY id)) FROM admins a") == admin_digest, "Repeated seed hardening changed rotated/custom rows"
+assert query("SELECT md5(string_agg(row_to_json(b)::text,'|' ORDER BY id)) FROM bookings b") == booking_digest, "Seed hardening changed booking data"
+assert query("SELECT string_agg(id::text || ':' || status, ',' ORDER BY id) FROM admins WHERE id IN (1,2,3,9900201)") == "1:active,2:active,3:active,9900201:active"
+print("PASS all 3 exact seed accounts disabled; rerun preserves changed username/email/hash, custom identity and bookings", flush=True)
 query("""
 INSERT INTO customers(id,full_name,email,phone,password_hash) VALUES
 (9000001,'CI Guest A','ci-a@example.invalid','0900000001','test-fixture-not-a-login'),

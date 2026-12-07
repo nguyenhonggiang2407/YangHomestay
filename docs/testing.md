@@ -10,6 +10,7 @@ php backend/tests/test-availability.php
 php backend/tests/test-rbac.php
 php backend/tests/test-writable-test-guard.php
 php backend/tests/test-customer-request-contract.php
+php backend/tests/test-admin-password-tool.php
 node --test customer/tests/*.test.cjs
 node --check customer/js/api.js
 node --check customer/js/ui.js
@@ -71,7 +72,7 @@ Hai phiên HTTP độc lập kiểm tra CSRF/đăng nhập, xoay session, báo g
 server, lưu booking và từng đêm, chặn đơn trùng, quyền sở hữu, hủy và đặt lại
 khoảng vừa giải phóng. Migration 015 được áp dụng để kiểm tra key sai định dạng,
 payload xung đột, replay sau đổi giá/hủy và cách ly key giữa hai khách; các action
-ghi còn được thử bằng GET có JSON body. Đây là bài smoke **API khách hàng** với PHP built-in
+ghi còn được thử bằng GET có JSON body. Đây là bài smoke **API khách hàng và nội bộ** với PHP built-in
 server và PostgREST thật, không phải kiểm thử Apache, browser UI, hệ thống
 Supabase cloud (gồm gateway/Auth/Storage), hoặc giao dịch production.
 
@@ -91,3 +92,10 @@ Giới hạn tài nguyên 90 đêm được thử tại 90/91 và ngày trả n�
 thuần, API HTTP và cả RPC legacy/keyed. TLS gateway fixture đếm request chỉ theo
 đường dẫn: public quote quá dài phải trả 422 và số request Data API không đổi.
 Không suy ra phép đo load/capacity từ kiểm tra giới hạn đầu vào này.
+
+Migration 017 và fixture nội bộ kiểm tra khóa đúng credential seed đã biết,
+giữ tài khoản đã đổi hash/định danh và từ chối session khi chủ sở hữu bị khóa.
+Controller nội bộ được kiểm tra method/CSRF cùng controller khách hàng;
+`test-admin-password-tool.php` kiểm tra helper offline với input UTF-8, giới hạn
+16/72 byte, ký tự điều khiển và việc không nhận mật khẩu qua tham số. Xem
+[bootstrap quản trị](secure-admin-bootstrap.md) trước khi áp dụng lên môi trường riêng.

@@ -35,9 +35,27 @@ MIGRATIONS = [
     "014_booking_concurrency_hardening.sql",
     "015_booking_idempotency.sql",
     "016_booking_stay_limit.sql",
+    "017_disable_shared_seed_accounts.sql",
 ]
 PASS = "Smoke fixture 7! no external account"
 DATA_API_REQUESTS = []  # Local fixture instrumentation: paths only, never headers or keys.
+
+
+def seed_admin_fixture(sql):
+    """Synthetic seed identities plus rotated/custom credentials; disposable DB only."""
+    rotated_hash = invoke(["php", "-r", "echo password_hash($argv[1], PASSWORD_BCRYPT);", PASS]).stdout
+    require(rotated_hash.startswith("$2y$"), "Could not hash isolated admin fixture password")
+    sql("""
+INSERT INTO public.admins(id,username,email,password_hash,full_name,role,status) VALUES
+(1,'admin','admin@yanghomestay.com','$2y$10$QfOumZHM5rSTdRpaya1cgO4ikV4NICu9G/G5TcVSt62q81VLZ.TIG','Seed admin fixture','super_admin','active'),
+(3,'staff','staff@yanghomestay.com','$2y$10$q6Fw8/ErZC16grgrrvI9au/mCQEb/Pksw8o.mqr6mfWqpZN9fbgme','Seed staff fixture','staff','active');
+""")
+    sql(f"""
+INSERT INTO public.admins(id,username,email,password_hash,full_name,role,status) VALUES
+(2,'manager','manager@yanghomestay.com','{rotated_hash}','Rotated manager fixture','manager','active'),
+(4,'fixture-owner','owner@example.invalid','{rotated_hash}','Custom owner fixture','super_admin','active');
+SELECT setval(pg_get_serial_sequence('public.admins','id'),4,true);
+""")
 
 
 def require(ok, message):
@@ -98,6 +116,8 @@ CREATE ROLE yh_authenticator NOINHERIT LOGIN PASSWORD '{relay_password}';
 GRANT anon, service_role TO yh_authenticator;
 """)
     for filename in MIGRATIONS:
+        if filename == "017_disable_shared_seed_accounts.sql":
+            seed_admin_fixture(sql)
         sql((ROOT / "database" / "supabase" / filename).read_text(encoding="utf-8"))
     password_hash = invoke(["php", "-r", "echo password_hash($argv[1], PASSWORD_BCRYPT);", PASS]).stdout
     require(password_hash.startswith("$2y$"), "Could not generate the disposable PHP password hash")
@@ -196,7 +216,7 @@ def php_server(stack, directory, gateway, cert, token):
     backend = app / "backend"
     backend.mkdir()
     # Allowlist app source, never copy real local configuration, fixtures, or data.
-    for name in ("bootstrap.php", "customer-api.php"):
+    for name in ("bootstrap.php", "customer-api.php", "api.php"):
         shutil.copyfile(ROOT / "backend" / name, backend / name)
     for folder in ("lib", "services"):
         (backend / folder).mkdir()
@@ -381,6 +401,25 @@ INSERT INTO public.rate_rules(unit_id,name,start_date,end_date,day_of_week,price
     require(parity_quote["nights"][0]["rate_rule_id"] == parity_booking["nights"][0]["rate_rule_id"],
             "PHP quote and SQL booking choose different rate rule IDs")
     print("PASS: equal-priority weekday/seasonal rule yields the same PHP quote and SQL booking price/rule")
+
+    admin = BrowserSession(url.replace("/customer-api.php", "/api.php"))
+    admin.request("login", 403, data={"identifier": "admin", "password": "admin123"}, csrf=admin.csrf())
+    admin.request("login", 403, data={"identifier": "staff", "password": "staff123"}, csrf=admin.csrf())
+    require(sql("SELECT string_agg(id::text || ':' || status, ',' ORDER BY id) FROM public.admins;")
+            == "1:inactive,2:active,3:inactive,4:active", "Seed deactivation changed a rotated/custom account")
+    admin.request("login", 200, data={"identifier": "manager", "password": PASS, "portal": "manager"}, csrf=admin.csrf())
+    admin.request("login", 403, data={"identifier": "manager", "password": PASS, "portal": "admin"}, csrf=admin.csrf())
+    admin.request("login", 200, data={"identifier": "fixture-owner", "password": PASS, "portal": "admin"}, csrf=admin.csrf())
+    require(admin.request("check-auth", 200)["authenticated"] is True, "Custom owner could not authenticate")
+    for action in ("admin-booking-status", "admin-booking-payment", "admin-review-moderate", "admin-contact-status",
+                   "admin-property-save", "admin-property-status", "admin-unit-save", "admin-unit-status",
+                   "admin-rate-rule-save", "admin-rate-rule-delete", "admin-promotion-save",
+                   "internal-account-save", "internal-account-status", "logout"):
+        admin.request(action, 405, data={"id": 1}, method="GET")
+    sql("UPDATE public.admins SET status='inactive' WHERE id=4;")
+    require(admin.request("check-auth", 200)["authenticated"] is False, "Disabled owner retained an authenticated session")
+    admin.request("internal-accounts", 401)
+    print("PASS: shared seed logins denied; rotated/custom accounts preserved; admin methods and session revocation enforced")
 
 
 def main():
