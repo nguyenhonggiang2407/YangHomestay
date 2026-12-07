@@ -1,0 +1,31 @@
+title = "YangHomestay secret scanning"
+
+[extend]
+useDefault = true
+
+# Only reviewed, public UUIDv4 booking-request fixtures are excepted.
+# These identify disposable test requests; they cannot authenticate to a service.
+# See docs/secret-scanning.md. All default provider and generic rules stay enabled.
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "Exact disposable booking UUID fixtures in backend/tests/php-postgrest-smoke.py"
+condition = "AND"
+regexTarget = "secret"
+paths = ['''(?:^|/)backend/tests/php-postgrest-smoke[.]py$''']
+regexes = ['''^(?:a33023fb-4f86-48f7-a6cf-99d916994e80|b33823fb-4f86-48f7-a6cf-99d916994e80|c33023fb-4f86-48f7-a6cf-99d916994e80)$''']
+
+[[rules.allowlists]]
+description = "Exact disposable booking UUID fixtures in backend/tests/postgres-integration.py"
+condition = "AND"
+regexTarget = "secret"
+paths = ['''(?:^|/)backend/tests/postgres-integration[.]py$''']
+regexes = ['''^(?:6f2c7672-e780-46bb-a686-4265f8f2a38f|8f2c7672-e780-46bb-a686-4265f8f2a38f|b6f8dc5d-55a5-4d13-b4c7-678b4a7230bb)$''']
+
+[[rules.allowlists]]
+description = "Exact disposable booking UUID fixtures in backend/tests/test-customer-request-contract.php"
+condition = "AND"
+regexTarget = "secret"
+paths = ['''(?:^|/)backend/tests/test-customer-request-contract[.]php$''']
+regexes = ['''^(?:80ba69b1-2820-4bc1-8a73-578a95ee51e1)$''']
