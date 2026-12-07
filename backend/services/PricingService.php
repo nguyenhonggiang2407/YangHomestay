@@ -117,15 +117,22 @@ final class PricingService
             if ($pa !== $pb) {
                 return $pb <=> $pa;
             }
+            // Match PostgreSQL's lexicographic ORDER BY: a weekday rule wins
+            // before comparing bounded dates, even against a seasonal range.
+            $da = ($a['day_of_week'] ?? null) !== null ? 1 : 0;
+            $db = ($b['day_of_week'] ?? null) !== null ? 1 : 0;
+            if ($da !== $db) {
+                return $db <=> $da;
+            }
             $sa = self::specificity($a);
             $sb = self::specificity($b);
             if ($sa !== $sb) {
                 return $sb <=> $sa;
             }
-            $ta = (string)($a['updated_at'] ?? '');
-            $tb = (string)($b['updated_at'] ?? '');
-            if ($ta !== $tb) {
-                return strcmp($tb, $ta);
+            $ta = self::updatedAt($a);
+            $tb = self::updatedAt($b);
+            if ($ta != $tb) {
+                return $tb <=> $ta;
             }
             return (int)($b['id'] ?? 0) <=> (int)($a['id'] ?? 0);
         });
@@ -133,21 +140,27 @@ final class PricingService
         return $candidates[0] ?? null;
     }
 
-    /** Mức "cụ thể": có day_of_week (+1), có start+end (+2), chỉ 1 trong 2 (+1). */
+    /** Range specificity is separate from the earlier day_of_week sort key. */
     private static function specificity(array $r): int
     {
-        $s = 0;
-        if (($r['day_of_week'] ?? null) !== null) {
-            $s += 1;
-        }
         $hasStart = ($r['start_date'] ?? null) !== null;
         $hasEnd   = ($r['end_date'] ?? null) !== null;
         if ($hasStart && $hasEnd) {
-            $s += 2;
-        } elseif ($hasStart || $hasEnd) {
-            $s += 1;
+            return 2;
         }
-        return $s;
+        return $hasStart || $hasEnd ? 1 : 0;
+    }
+
+    /** Compare timestamps as instants (including microseconds), as TIMESTAMPTZ does. */
+    private static function updatedAt(array $rule): DateTimeImmutable
+    {
+        $value = trim((string)($rule['updated_at'] ?? ''));
+        try {
+            return new DateTimeImmutable($value !== '' ? $value : '@0');
+        } catch (Exception $error) {
+            // DB values are typed/valid; incomplete pure fixtures sort last.
+            return new DateTimeImmutable('@0');
+        }
     }
 
     /**
@@ -161,6 +174,12 @@ final class PricingService
      */
     public static function computeQuote(array $unit, array $rules, string $checkIn, string $checkOut, ?array $promotion = null, ?int $guests = null): array
     {
+        // Protect the pure helper as well as the public quote endpoint. Historical
+        // dates remain usable for deterministic fixtures; malformed/huge stays do not.
+        $dateErr = AvailabilityService::validateDates($checkIn, $checkOut, true);
+        if ($dateErr !== null) {
+            throw new ValidationException($dateErr, ['check_out' => $dateErr]);
+        }
         $nights = [];
         $subtotal = 0;
         $d = new DateTimeImmutable($checkIn);

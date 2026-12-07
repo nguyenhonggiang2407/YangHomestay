@@ -28,6 +28,12 @@ phải đường chạy chính của các service hiện tại.
 5. Xung đột lịch trả `409`; sai ngày/sức chứa/ưu đãi trả `422`. Khách đọc hoặc
    hủy đơn qua bộ lọc `customer_id` ở backend; hủy chỉ áp dụng trạng thái cho phép.
 
+Client mới gửi UUIDv4 ổn định theo nội dung yêu cầu. `BookingService` dùng wrapper
+`create_booking_idempotent` (migration 015), khóa theo khách/key và gọi lại RPC
+atomic hiện có. Booking và biên nhận thành công ghi trong cùng transaction.
+Gửi lại cùng nội dung nhận snapshot cũ; dùng lại key cho nội dung khác trả `409`.
+Xem [hợp đồng retry, quyền và rollback](booking-retries.md).
+
 Khoảng lưu trú là `[check_in, check_out)`: trả phòng ngày 23 cho phép khách khác
 nhận phòng cùng ngày. Các trạng thái `pending`, `confirmed`, `checkin` chặn lịch;
 `checkout`, `cancelled` không chặn. Snapshot trong `booking_nights` giữ giá đặt
@@ -40,6 +46,7 @@ ban đầu khi rate rule thay đổi về sau.
 | Catalog | `properties` có nhiều `units`; căn có ảnh, tiện nghi và experience tags. |
 | Lịch | Booking hoạt động và `availability_blocks` cùng quyết định lịch trống. |
 | Đặt chỗ | `bookings` gắn với `customers` và `units`; không đặt trực tiếp property. |
+| Gửi lại yêu cầu | `booking_requests` lưu fingerprint và biên nhận riêng tư theo khách/key, gắn một booking. |
 | Giá | `rate_rules` quyết định từng đêm; `booking_nights` và `booking_price_items` lưu snapshot. |
 | Ưu đãi | `promotions` và `promotion_usages` lưu điều kiện và số lượt sử dụng. |
 | Phản hồi | Review gắn với booking đã checkout của chính khách; cần duyệt trước khi công khai. |

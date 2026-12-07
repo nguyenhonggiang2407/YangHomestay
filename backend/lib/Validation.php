@@ -23,6 +23,16 @@ class ValidationException extends Exception
 
 final class Validation
 {
+    /** Retry tokens are opaque UUIDv4 values, never customer IDs or booking references. */
+    public static function uuidV4(string $key, $value): string
+    {
+        if (!is_string($value)
+            || !preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/i', $value)) {
+            self::throwOne($key, 'Mã gửi lại yêu cầu không hợp lệ. Vui lòng tải lại trang đặt phòng.');
+        }
+        return strtolower($value);
+    }
+
     /**
      * Chuỗi bắt buộc, có giới hạn độ dài.
      */

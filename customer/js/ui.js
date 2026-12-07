@@ -75,14 +75,15 @@
     var today = localDateISO();
     if (checkIn < today) return 'Ngày nhận phòng phải là hôm nay hoặc trong tương lai.';
     if (checkOut <= checkIn) return 'Ngày trả phòng phải sau ngày nhận phòng.';
+    if ((Date.parse(checkOut) - Date.parse(checkIn)) / 86400000 > 90) return 'Mỗi lần đặt phòng tối đa 90 đêm.';
     return '';
   }
 
   /* ── Escape ── */
   function esc(s) {
-    var d = document.createElement('div');
-    d.textContent = s == null ? '' : String(s);
-    return d.innerHTML;
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
   }
 
   /* ── Status labels ── */
@@ -160,8 +161,8 @@
     function active(files) { return files.indexOf(current) !== -1 ? ' active' : ''; }
     el.innerHTML =
       '<div class="container header-inner">' +
-      '  <a class="brand" href="./" aria-label="YangHomestay - Trang chủ">' +
-      '    <span class="brand-mark">Y</span><span class="brand-copy">YangHomestay<small>Hà Nội · Boutique stays</small></span>' +
+      '  <a class="brand" href="./">' +
+      '    <span class="brand-mark" aria-hidden="true">Y</span><span class="brand-copy">YangHomestay<small>Hà Nội · Boutique stays</small></span>' +
       '  </a>' +
       '  <nav class="nav" id="main-nav" aria-label="Điều hướng chính">' +
       '    <a href="./#districts" class="nav-discover">Khám phá</a>' +
@@ -211,10 +212,10 @@
       '<div class="footer-grid">' +
       '<div class="footer-brand"><a class="brand" href="./" style="color:#fff"><span class="brand-mark">Y</span><span>YangHomestay</span></a>' +
       '<p>Khám phá Hà Nội theo cách của bạn — những căn ở được chọn lọc cho từng nhịp sống.</p><span class="footer-note">Hà Nội · Việt Nam</span></div>' +
-      '<div><h4>Khám phá</h4><ul><li><a href="homestays.html">Homestay</a></li><li><a href="./#districts">Khu vực</a></li><li><a href="yangmatch.html">YangMatch</a></li><li><a href="./#experiences">Trải nghiệm Hà Nội</a></li></ul></div>' +
-      '<div><h4>Hỗ trợ</h4><ul><li><a href="contact.html">Liên hệ</a></li><li><a href="bookings.html">Đơn đặt của tôi</a></li><li><a href="favorites.html">Yêu thích</a></li><li><a href="contact.html#faq">Câu hỏi thường gặp</a></li></ul></div>' +
-      '<div><h4>YangHomestay</h4><ul><li><a href="./#story">Về chúng tôi</a></li><li><a href="./#reviews">Đánh giá</a></li><li><a href="contact.html">Điều khoản & hỗ trợ</a></li><li><a href="contact.html">Quyền riêng tư</a></li></ul></div>' +
-      '</div><div class="footer-bottom"><span>© ' + new Date().getFullYear() + ' YangHomestay</span><span>Ở đúng gu, sống đúng chất Hà Nội.</span></div></div>';
+      '<div><h2>Khám phá</h2><ul><li><a href="homestays.html">Homestay</a></li><li><a href="./#districts">Khu vực</a></li><li><a href="yangmatch.html">YangMatch</a></li><li><a href="./#experiences">Trải nghiệm Hà Nội</a></li></ul></div>' +
+      '<div><h2>Hỗ trợ</h2><ul><li><a href="contact.html">Liên hệ</a></li><li><a href="bookings.html">Đơn đặt của tôi</a></li><li><a href="favorites.html">Yêu thích</a></li><li><a href="contact.html#faq">Câu hỏi thường gặp</a></li></ul></div>' +
+      '<div><h2>YangHomestay</h2><ul><li><a href="./#story">Về chúng tôi</a></li><li><a href="./#reviews">Đánh giá</a></li><li><a href="contact.html">Điều khoản & hỗ trợ</a></li><li><a href="contact.html">Quyền riêng tư</a></li></ul></div>' +
+      '</div><p class="footer-disclosure">Bản demo portfolio: chỗ ở, giá và đánh giá là dữ liệu minh họa. Không có đặt dịch vụ hoặc thanh toán thật.</p><div class="footer-bottom"><span>© ' + new Date().getFullYear() + ' YangHomestay</span><span>Ở đúng gu, sống đúng chất Hà Nội.</span></div></div>';
   }
 
   /* ── Standard error handling from API json ── */
@@ -239,7 +240,7 @@
       ? icon('star','star-icon') + '<strong>' + rating.toFixed(1) + '</strong><span>· ' + reviews + ' đánh giá</span>'
       : icon('star','star-icon') + '<span>Mới trên YangHomestay</span>';
     return '<article class="card stay-card">' +
-      '<a class="card-media" href="unit-detail.html?id=' + u.id + '" aria-label="Xem ' + esc(u.name) + '">' +
+      '<a class="card-media" href="unit-detail.html?id=' + u.id + '">' +
       '<span class="badge">' + badgeText + '</span><img src="' + esc(img) + '" alt="' + esc(u.name) + '" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=window.assetUrl(\'assets/images/homestays/fallback/unit-fallback.jpg\')"></a>' +
       '<button class="heart-btn" data-unit="' + u.id + '" aria-label="Thêm vào yêu thích" title="Yêu thích">' + icon('heart') + '</button>' +
       '<div class="card-body">' +

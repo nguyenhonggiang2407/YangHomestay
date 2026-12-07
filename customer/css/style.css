@@ -285,7 +285,7 @@ input, select, textarea { font-family: inherit; font-size: 14px; color: var(--te
 .site-footer a:hover { color: #fff; }
 .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1.4fr; gap: 32px; padding-bottom: 40px; }
 .footer-bottom { border-top: 1px solid rgba(255,255,255,.14); padding: 18px 0; font-size: 13px; color: #A8A294; }
-.footer h4 { color: #fff; font-size: 15px; margin-bottom: 14px; }
+.footer h2 { color: #fff; font-size: 15px; margin-bottom: 14px; }
 .footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .footer-brand p { margin-top: 12px; font-size: 14px; line-height: 1.7; }
 
@@ -556,7 +556,7 @@ body{background:var(--bg)}
 
 .feature{background:transparent;border:0;border-top:1px solid var(--border);border-radius:0;padding:24px 4px}.feature .ico-line{width:auto;height:auto;background:none;color:var(--terracotta);font-family:var(--font-serif);font-size:13px;display:block;margin-bottom:22px}.feature h3{font-size:22px}
 .story-block{border-radius:28px;overflow:hidden;background:#ECE5DB}.story-media{min-height:460px}.story-text{padding:52px}.story-text p{line-height:1.8}
-.site-footer{background:#18221C;padding-top:62px}.footer-grid{gap:44px}.footer-brand p{max-width:330px;color:#AEB8B0;line-height:1.8}.footer-note{color:#738178;font-size:11px;letter-spacing:.12em;text-transform:uppercase}.site-footer h4{font-size:13px;color:#F1EEE9;font-family:var(--font-sans);letter-spacing:.04em}.site-footer a{color:#AEB8B0}.site-footer a:hover{color:#fff}.footer-bottom{display:flex;justify-content:space-between;color:#718079}
+.site-footer{background:#18221C;padding-top:62px}.footer-grid{gap:44px}.footer-brand p{max-width:330px;color:#AEB8B0;line-height:1.8}.footer-note{color:#738178;font-size:11px;letter-spacing:.12em;text-transform:uppercase}.site-footer h2{font-size:13px;color:#F1EEE9;font-family:var(--font-sans);letter-spacing:.04em}.site-footer a{color:#AEB8B0}.site-footer a:hover{color:#fff}.footer-bottom{display:flex;justify-content:space-between;color:#718079}
 
 .quiz-progress-wrap{max-width:620px;margin:0 auto 16px}.quiz-progress-head{display:flex;justify-content:space-between;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-soft);margin-bottom:9px}.quiz-progress{height:4px;background:var(--border);border-radius:10px;overflow:hidden}.quiz-progress span{display:block;height:100%;width:25%;background:var(--terracotta);transition:width .3s ease}.quiz-card{border:0!important;box-shadow:0 18px 60px rgba(31,41,35,.09)!important;padding:38px!important}.quiz-step h3,.quiz-step h2{font-size:28px;margin-bottom:22px}.quiz-options{grid-template-columns:repeat(2,1fr);gap:12px}.quiz-option{min-height:66px;border:1px solid var(--border);border-radius:14px;padding:13px 14px;background:#fff}.quiz-option:hover{border-color:#B9A797;box-shadow:none}.quiz-option.selected{border-color:var(--terracotta);background:#F5E7DE;color:var(--text);box-shadow:inset 0 0 0 1px var(--terracotta)}.quiz-symbol{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--surface-alt);color:var(--terracotta);font-family:var(--font-serif);font-size:13px;font-weight:700;flex:0 0 auto}
 
@@ -911,3 +911,25 @@ html,body{max-width:100%;overflow-x:clip}
   .stay-logistics{display:grid;grid-template-columns:1fr}
   .gallery-thumbs .thumb-btn{min-width:0}
 }
+
+/* Booking recovery and an accessible, photographic room tour. */
+.booking-recovery{padding:18px;margin-top:18px;background:#f0f3ed;border:1px solid #b9c6b1;border-radius:14px;font-size:13px;color:#26342a}
+.booking-recovery p{line-height:1.7;margin:8px 0 14px}.booking-recovery a{display:inline-block;margin-top:12px;font-weight:600;text-decoration:underline}
+.gallery-open{margin-top:12px;margin-bottom:6px;border:1px solid var(--border);font-size:12px;min-height:44px}
+.tour-is-open{overflow:hidden}.tour-dialog{box-sizing:border-box;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;margin:0;padding:0;background:#141c17;color:#fff;grid-template-rows:auto minmax(0,1fr) auto}
+.tour-dialog[open]{display:grid}.tour-dialog::backdrop{background:#141c17}.tour-top,.tour-bottom{display:flex;align-items:center;gap:20px;padding:22px 4vw}
+.tour-top{justify-content:space-between;border-bottom:1px solid #ffffff25}.tour-top h2{color:#fff;font-size:clamp(20px,3vw,30px);margin:5px 0 0}.tour-kicker{font-size:10px;letter-spacing:.18em;color:#d2c4ad}
+.tour-dialog button{background:transparent;color:#fff;border:1px solid #ffffff55;border-radius:50px;min-height:44px;min-width:44px;padding:10px 18px;font:inherit;cursor:pointer}.tour-dialog button:disabled{opacity:.35;cursor:default}
+.tour-dialog button:hover{background:#ffffff15}.tour-dialog button:focus-visible{outline:3px solid #edc7a3;outline-offset:4px}
+.tour-stage{display:flex;align-items:center;justify-content:center;overflow:auto;padding:22px 4vw;min-height:0}.tour-stage img{width:100%;height:100%;object-fit:contain;max-width:1300px;display:block;border-radius:4px}
+.tour-stage.zoomed{display:block}.tour-stage.zoomed img{width:170%;height:auto;max-width:none;max-height:none;object-fit:initial}
+.tour-bottom{border-top:1px solid #ffffff25}.tour-description{flex:1;min-width:0;text-align:center;font-size:13px}.tour-description span{font-size:10px;letter-spacing:.12em;color:#d2c4ad}.tour-description p{margin:4px 0 0;overflow-wrap:anywhere}
+@media(max-width:620px){.tour-top,.tour-bottom{padding:16px;gap:10px}.tour-stage{padding:14px}.tour-top{align-items:flex-start}.tour-close{white-space:nowrap}.tour-kicker{font-size:8px}.tour-bottom{flex-wrap:wrap}.tour-zoom{width:100%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+.skip-link{position:fixed;top:10px;left:16px;z-index:10000;transform:translateY(-160%);padding:12px 18px;background:#fff;color:#1f2923;border:2px solid #1f2923;border-radius:8px;font-weight:600}.skip-link:focus{transform:none}.footer-disclosure{padding:18px 0 0;font-size:12px;color:#d9dfd5;line-height:1.7}
+
+/* Measured AA text contrast on the warm surfaces and dark feature/footer. */
+:root{--terracotta:#8F4B30;--gold:#875B25}
+.brand small{color:#68665E}
+.yangmatch-feature .eyebrow{color:#E6B79D}
+.footer-note,.footer-bottom{color:#AEB8B0}

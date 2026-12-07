@@ -17,6 +17,9 @@ không phải bằng chứng có phòng thật đang cho thuê. [Nguồn và ph�
 - Tìm chỗ ở theo khu vực, ngày nhận/trả phòng và số khách.
 - Xem ảnh, tiện nghi, sức chứa, giá và đánh giá của từng căn.
 - Lưu yêu thích, gửi yêu cầu đặt chỗ và theo dõi lịch sử đặt.
+- Gửi lại an toàn cùng một yêu cầu khi mất phản hồi, kể cả sau khi tải lại trang.
+- Bộ ảnh toàn màn hình có điều hướng và phóng to bằng bàn phím.
+- Báo giá và đặt phòng giới hạn 90 đêm; cùng thứ tự ưu tiên quy tắc giá.
 - YangMatch gợi ý chỗ ở theo ngân sách, vị trí, tiện nghi và mục đích chuyến đi.
 - Các khu vực làm việc riêng cho nhân viên, quản lý và quản trị viên.
 
@@ -47,9 +50,10 @@ khi ghi booking và giá từng đêm. [Luồng chi tiết và giới hạn ki�
 | Kiểm chứng | [Kết quả local và phạm vi chưa kiểm tra](docs/verification.md), [kịch bản test](docs/testing.md) |
 
 [GitHub Actions](https://github.com/nguyenhonggiang2407/YangHomestay/actions/workflows/ci.yml)
-kiểm tra cú pháp và chạy ba bộ test giá, khoảng ngày và phân quyền bằng dữ liệu cục bộ.
-Kiểm thử RPC đồng thời cần Supabase thử riêng. Kết quả và phạm vi kiểm chứng hosting
-được ghi trong [tài liệu kiểm chứng](docs/verification.md).
+kiểm tra PHP/JavaScript, hợp đồng HTTP/CSRF, PostgreSQL đồng thời và luồng
+PHP → TLS → PostgREST → PostgreSQL dùng riêng. Browser smoke mô phỏng phản hồi
+bị mất sau khi database đã commit rồi tải lại và thử lại đúng mã yêu cầu.
+[Kết quả đợt nâng cấp và giới hạn](docs/flagship-upgrade-20261207.md).
 
 ## Cài đặt
 
@@ -59,7 +63,9 @@ Kiểm thử RPC đồng thời cần Supabase thử riêng. Kết quả và ph�
    Dữ liệu seed chỉ dùng cho database mới hoặc môi trường thử.
 4. Sao chép `backend/config.supabase.example.php` thành `backend/config.supabase.local.php`,
    điền URL và khóa backend của Supabase.
-5. Mở `http://localhost/YangHomestay/customer/`.
+5. Migration `017` vô hiệu hóa đúng các tài khoản quản trị seed còn dùng hash chung.
+   [Tạo mật khẩu quản trị riêng](docs/secure-admin-bootstrap.md) trước khi mở portal.
+6. Mở `http://localhost/YangHomestay/customer/`.
 
 PowerShell trên XAMPP có thể dùng:
 
