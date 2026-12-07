@@ -40,3 +40,25 @@ Bài này cần môi trường chạy được hai tiến trình PHP và databas
 
 Các lệnh trên là cách kiểm tra dự án; kết quả phụ thuộc phiên bản mã nguồn
 và môi trường đang chạy. Kiểm tra cú pháp không thay cho kiểm tra luồng đặt phòng.
+
+## Kiểm thử HTTP: PHP + PostgREST + PostgreSQL dùng một lần
+
+Trên Linux có Python 3.10+, PHP 8+ với `curl` và `mbstring`, OpenSSL và Docker
+Engine cục bộ (`/var/run/docker.sock`), chạy:
+
+```bash
+python3 backend/tests/php-postgrest-smoke.py
+```
+
+Script không nhận URL, khóa hay database thật. Nó chỉ sao chép mã PHP cần thiết
+vào thư mục tạm (không sao chép file cấu hình), tạo PostgreSQL 17 riêng với dữ
+liệu tổng hợp, rồi chạy PostgREST v16.7 với khóa JWT tạo mới. Cổng PostgREST và
+PHP chỉ công bố trên loopback; PostgreSQL không công bố cổng. PHP xác minh
+chứng chỉ TLS riêng của gateway cục bộ. Hai image Docker phải có sẵn hoặc lấy được
+từ Docker Hub. Container, mạng, cấu hình và session dùng một lần.
+
+Hai phiên HTTP độc lập kiểm tra CSRF/đăng nhập, xoay session, báo giá phía
+server, lưu booking và từng đêm, chặn đơn trùng, quyền sở hữu, hủy và đặt lại
+khoảng vừa giải phóng. Đây là bài smoke **API khách hàng** với PHP built-in
+server và PostgREST thật, không phải kiểm thử Apache, browser UI, hệ thống
+Supabase cloud (gồm gateway/Auth/Storage), hoặc giao dịch production.
