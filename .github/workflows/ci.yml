@@ -61,3 +61,18 @@ jobs:
           persist-credentials: false
       - name: Run isolated database migrations and booking checks
         run: python3 backend/tests/postgres-integration.py
+
+  php-postgrest-smoke:
+    name: PHP session and booking against disposable PostgREST
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check PHP cURL and multibyte modules
+        run: php -r 'exit(extension_loaded("curl") && extension_loaded("mbstring") ? 0 : 1);'
+      - name: Parse smoke runner
+        run: python3 -m py_compile backend/tests/php-postgrest-smoke.py
+      - name: Exercise real PHP API through disposable PostgREST
+        run: python3 backend/tests/php-postgrest-smoke.py
