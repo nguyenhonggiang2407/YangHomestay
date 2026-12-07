@@ -5,7 +5,7 @@ declare(strict_types=1);
  * ═════════════════════════════════════════════════════════════════════════
  * LIVE TEST — toàn bộ stack YangHomestay chạy trên Supabase THẬT
  *
- * Chạy:  php tests/live-test.php
+ * Dùng môi trường Supabase thử cục bộ; xem docs/testing.md.
  *
  * • Test qua các Service (cùng code router gọi) — không cần HTTP server.
  * • Tạo test customer + booking, SAU ĐÓ DỌN: xóa booking (cascade nights/
@@ -13,6 +13,9 @@ declare(strict_types=1);
  * • KHÔNG bao giờ in/log secret key.
  * ═════════════════════════════════════════════════════════════════════════
  */
+
+require_once __DIR__ . '/writable-test-guard.php';
+requireWritableTestTarget();
 
 require_once __DIR__ . '/../bootstrap.php';
 
