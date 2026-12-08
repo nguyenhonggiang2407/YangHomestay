@@ -4,9 +4,11 @@
 import argparse
 import hashlib
 import json
+import stat
 import subprocess
 import zipfile
 from datetime import datetime, timezone
+from io import BytesIO
 from pathlib import Path, PurePosixPath
 
 
@@ -35,6 +37,59 @@ def allowed(name):
     } and path.suffix == ".php"
 
 
+def committed_entries(names, source_commit=None):
+    """Read canonical blobs in batches, independent of checkout line endings."""
+    if len(names) != len(set(names)) or any(
+        not name or "\\" in name or ":" in name or any(ord(char) < 32 for char in name)
+        or PurePosixPath(name).is_absolute()
+        or ".." in PurePosixPath(name).parts
+        or str(PurePosixPath(name)) != name
+        for name in names
+    ):
+        raise SystemExit("Refusing unsafe or duplicate release paths.")
+    if source_commit is None:
+        source_commit = git("rev-parse", "HEAD")
+    listing = subprocess.check_output([
+        "git", "--literal-pathspecs", "-C", str(ROOT), "ls-tree", "-rz", source_commit, "--", *names
+    ])
+    objects = {}
+    for record in listing.split(b"\0"):
+        if not record:
+            continue
+        metadata, encoded_name = record.split(b"\t", 1)
+        mode, kind, oid = metadata.decode("ascii").split()
+        name = encoded_name.decode("utf-8")
+        if mode not in {"100644", "100755"} or kind != "blob":
+            raise SystemExit(f"Refusing non-regular committed file: {name}")
+        objects[name] = oid
+    if set(objects) != set(names):
+        raise SystemExit("Committed release file selection is incomplete.")
+    payload = subprocess.check_output([
+        "git", "--literal-pathspecs", "-C", str(ROOT),
+        "-c", "core.autocrlf=false", "-c", "core.eol=lf",
+        "archive", "--format=zip", source_commit, "--", *names
+    ])
+    entries = {}
+    with zipfile.ZipFile(BytesIO(payload)) as archive:
+        members = [item for item in archive.infolist() if not item.is_dir()]
+        if len(members) != len(names) or {item.filename for item in members} != set(names):
+            raise SystemExit("Git archive omitted or duplicated a release file.")
+        for item in members:
+            if stat.S_ISLNK(item.external_attr >> 16):
+                raise SystemExit(f"Refusing archived symlink: {item.filename}")
+            data = archive.read(item)
+            oid = objects[item.filename]
+            algorithm = {40: "sha1", 64: "sha256"}.get(len(oid))
+            if algorithm is None:
+                raise SystemExit("Unsupported Git object format.")
+            blob = b"blob " + str(len(data)).encode("ascii") + b"\0" + data
+            if hashlib.new(algorithm, blob).hexdigest() != oid:
+                # export-subst can change archive bytes without changing paths.
+                raise SystemExit(f"Git archive changed committed bytes: {item.filename}")
+            entries[item.filename] = data
+    return entries
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="ZIP path outside the repository")
@@ -46,25 +101,29 @@ def main():
         raise SystemExit("Write the deployment ZIP outside the repository.")
     if output.exists():
         raise SystemExit("Output already exists; choose a new release filename.")
-    names = [name for name in git("ls-files").splitlines() if allowed(name)]
+    source_commit = git("rev-parse", "HEAD")
+    source_branch = git("branch", "--show-current")
+    tracked = subprocess.check_output([
+        "git", "-C", str(ROOT), "ls-tree", "-rz", "--name-only", source_commit
+    ]).decode("utf-8").split("\0")
+    names = [name for name in tracked if name and allowed(name)]
     if not ROOT_FILES.issubset(names) or not PHP_ENDPOINTS.issubset(names):
         raise SystemExit("Required web files are missing.")
-    entries = {}
     for name in names:
         path = ROOT / name
         if path.is_symlink() or not path.resolve().is_relative_to(ROOT):
             raise SystemExit(f"Refusing non-repository file: {name}")
-        entries[name] = path.read_bytes()
+    entries = committed_entries(names, source_commit)
     release = {
         "project": "YangHomestay",
         "runtime": "php-supabase",
-        "sourceCommit": git("rev-parse", "HEAD"),
+        "sourceCommit": source_commit,
         "phpBaseCommit": PHP_BASE,
         "interfaceBaseCommit": "8fd35066813f13115d12c719a522e5562b0f01ac",
         "phpSafetySourceCommit": "0ac986d1714ac05337f79da7769afdee93c959ce",
         "requiredMigrationHead": "017_disable_shared_seed_accounts.sql",
-        "frontendSourceCommit": git("rev-parse", "HEAD"),
-        "sourceBranch": git("branch", "--show-current"),
+        "frontendSourceCommit": source_commit,
+        "sourceBranch": source_branch,
         "interfaceVersion": "2.0",
         "javaBackendDeployed": False,
         "builtAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),

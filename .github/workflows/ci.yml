@@ -36,7 +36,9 @@ jobs:
           node tools/check-assets.cjs
           node --test customer/tests/*.test.cjs
       - name: Verify PHP web deployment archive
-        run: python3 tools/build-web-release.py "$RUNNER_TEMP/yanghomestay-php-web.zip"
+        run: |
+          python3 tools/test-build-web-release.py
+          python3 tools/build-web-release.py "$RUNNER_TEMP/yanghomestay-php-web.zip"
 
   java-booking:
     runs-on: ubuntu-24.04
