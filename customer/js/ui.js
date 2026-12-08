@@ -75,14 +75,15 @@
     var today = localDateISO();
     if (checkIn < today) return 'Ngày nhận phòng phải là hôm nay hoặc trong tương lai.';
     if (checkOut <= checkIn) return 'Ngày trả phòng phải sau ngày nhận phòng.';
+    if ((Date.parse(checkOut) - Date.parse(checkIn)) / 86400000 > 90) return 'Mỗi lần đặt phòng tối đa 90 đêm.';
     return '';
   }
 
   /* ── Escape ── */
   function esc(s) {
-    var d = document.createElement('div');
-    d.textContent = s == null ? '' : String(s);
-    return d.innerHTML;
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
   }
 
   /* ── Status labels ── */

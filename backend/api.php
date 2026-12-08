@@ -18,7 +18,31 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
 $method = $_SERVER['REQUEST_METHOD'];
-$action = $_GET['action'] ?? '';
+$action = is_string($_GET['action'] ?? null) ? $_GET['action'] : '';
+
+// Method enforcement precedes RBAC/body parsing so GET/HEAD cannot invoke a
+// mutation while bypassing the CSRF checks attached to POST/PATCH/PUT/DELETE.
+$actionMethods = [
+    'get-csrf' => 'GET', 'login' => 'POST', 'logout' => 'POST', 'check-auth' => 'GET',
+    'dashboard' => 'GET', 'calendar' => 'GET', 'revenue' => 'GET',
+    'admin-bookings' => 'GET', 'admin-booking-detail' => 'GET',
+    'admin-booking-status' => 'POST', 'admin-booking-payment' => 'POST',
+    'admin-customers' => 'GET', 'admin-reviews' => 'GET', 'admin-review-moderate' => 'POST',
+    'admin-contacts' => 'GET', 'admin-contact-status' => 'POST',
+    'admin-properties' => 'GET', 'admin-property-get' => 'GET',
+    'admin-property-save' => 'POST', 'admin-property-status' => 'POST',
+    'admin-units' => 'GET', 'admin-unit-get' => 'GET',
+    'admin-unit-save' => 'POST', 'admin-unit-status' => 'POST',
+    'admin-rate-rules' => 'GET', 'admin-rate-rule-save' => 'POST', 'admin-rate-rule-delete' => 'POST',
+    'admin-promotions' => 'GET', 'admin-promotion-save' => 'POST',
+    'operations-today' => 'GET', 'internal-accounts' => 'GET',
+    'internal-account-save' => 'POST', 'internal-account-status' => 'POST',
+    'audit-logs' => 'GET', 'system-settings' => 'GET',
+];
+if (isset($actionMethods[$action]) && $method !== $actionMethods[$action]) {
+    header('Allow: ' . $actionMethods[$action]);
+    ApiResponse::fail('Method not allowed', 405);
+}
 
 /* ── Helper: chuyển kết quả service → JSON response ── */
 function respond(array $r): void

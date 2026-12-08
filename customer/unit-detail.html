@@ -12,9 +12,9 @@
 
   <link rel="stylesheet" href="../assets/css/fonts.css?v=20261126">
   <link rel="stylesheet" href="../assets/css/tokens.css?v=20261126">
-  <link rel="stylesheet" href="../assets/css/immersive.css?v=20261126">
+  <link rel="stylesheet" href="../assets/css/immersive.css?v=20261208">
   <link rel="stylesheet" href="../assets/css/motion.css?v=20261126">
-  <script type="module" src="../assets/js/animations/core.js?v=20261126"></script>
+  <script type="module" src="../assets/js/animations/core.js?v=20261208"></script>
 </head>
 <body>
 
@@ -110,6 +110,7 @@
             <button type="button" class="btn btn-primary btn-block btn-lg mt-4" id="bk-submit" disabled>Chọn ngày để kiểm tra</button>
             <p class="booking-trust-note">Giá được tính trước khi gửi yêu cầu. Bước này không thực hiện thanh toán trực tuyến.</p>
             <div class="avail-line hidden" id="bk-login-note" style="background:var(--cream);color:var(--earth-dark)">Bạn cần đăng nhập để đặt homestay.</div>
+            <div id="bk-recovery" class="booking-recovery hidden" role="status" aria-live="polite"></div>
           </div>
         </aside>
       </div>
@@ -122,7 +123,8 @@
   <script src="js/config.js?v=20261126"></script>
   <script src="js/api.js?v=20261126"></script>
   <script src="../assets/js/image-variants.js?v=20261126"></script>
-  <script src="js/ui.js?v=20261126"></script>
+  <script src="js/ui.js?v=20261208"></script>
+  <script src="js/booking-draft.js?v=20261208"></script>
   <script>
     (function () {
       'use strict';
@@ -137,6 +139,8 @@
       var quote = null;
       var bookingReady = false;
       var quoteSeq = 0;
+      var sending = false;
+      var draftStore = window.YangBookingDraft;
 
       var CATEGORY_LABELS = {
         food: 'Ăn uống', coffee: 'Cafe', attraction: 'Tham quan', nightlife: 'Buổi tối',
@@ -257,6 +261,11 @@
         co.addEventListener('change', refreshQuote);
         document.getElementById('bk-guests').addEventListener('change', refreshQuote);
         document.getElementById('bk-promo').addEventListener('change', refreshQuote);
+        UI.checkAuth().then(function (customer) {
+          if (!customer) return;
+          var pending = draftStore.read(customer.id, unitId);
+          if (pending) showRecovery(pending, customer.id);
+        });
 
         var requestedGuests = search.get('guests');
         if (/^[1-9][0-9]*$/.test(requestedGuests || '') && Number(requestedGuests) <= maxG) {
@@ -277,8 +286,8 @@
       function setBookingReady(ready, label) {
         bookingReady = !!ready;
         var btn = document.getElementById('bk-submit');
-        btn.disabled = !bookingReady;
-        btn.textContent = label || (bookingReady ? 'Gửi yêu cầu đặt' : 'Chọn ngày để kiểm tra');
+        btn.disabled = !bookingReady || sending || bookingSubmitting;
+        btn.textContent = sending ? 'Đang gửi yêu cầu…' : (label || (bookingReady ? 'Gửi yêu cầu đặt' : 'Chọn ngày để kiểm tra'));
       }
 
       function renderSuggestedStays(suggestions) {
@@ -377,6 +386,55 @@
         });
       }
 
+      function showRecovery(draft, customerId) {
+        var box = document.getElementById('bk-recovery');
+        box.classList.remove('hidden');
+        box.innerHTML = '<b>Kiểm tra yêu cầu đã gửi</b><p>Chưa xác nhận được kết quả cho kỳ ở ' + UI.esc(UI.fmtDate(draft.body.check_in)) + ' – ' + UI.esc(UI.fmtDate(draft.body.check_out)) + '. Thử lại để nhận đúng đơn đã tạo, hoặc xem danh sách đơn của bạn.</p><button type="button" class="btn btn-primary btn-block" id="bk-retry">Kiểm tra yêu cầu này</button><a href="bookings.html">Xem đơn đặt của tôi →</a>';
+        document.getElementById('bk-retry').addEventListener('click', function () {
+          submitDraft(draft, customerId);
+        });
+      }
+
+      function submitDraft(draft, customerId) {
+        if (sending) return;
+        sending = true;
+        var btn = document.getElementById('bk-submit');
+        var retry = document.getElementById('bk-retry');
+        btn.disabled = true;
+        btn.textContent = 'Đang gửi yêu cầu…';
+        if (retry) { retry.disabled = true; retry.textContent = 'Đang kiểm tra…'; }
+        return window.YangAPI.get('check-auth').then(function (auth) {
+          if (!auth.success || !auth.authenticated || !auth.data || Number(auth.data.id) !== Number(customerId)) {
+            throw new Error('AUTH_CHANGED');
+          }
+          return window.YangAPI.post('create-booking', Object.assign({}, draft.body, { idempotency_key: draft.key }));
+        })
+          .then(function (j) {
+            if (j.success) {
+              draftStore.clear(customerId, unitId);
+              document.getElementById('bk-recovery').classList.add('hidden');
+              var b = j.data;
+              UI.toast('Đã tạo yêu cầu đặt chỗ!', 'success');
+              location.href = 'booking-success.html?ref=' + encodeURIComponent((b && (b.booking_reference || b.reference)) || '') + '&id=' + (b && b.id || '');
+              return;
+            }
+            // A rejected retry cannot disprove an earlier commit whose response was lost.
+            // In particular, keep the same identity through auth/CSRF expiry.
+            showRecovery(draft, customerId);
+            UI.handleError(j);
+            refreshQuote();
+          }).catch(function () {
+            showRecovery(draft, customerId);
+            UI.toast('Chưa xác nhận được kết quả. Hãy kiểm tra lại yêu cầu đã gửi.', 'error');
+          }).finally(function () {
+            sending = false;
+            bookingSubmitting = false;
+            var retry = document.getElementById('bk-retry');
+            if (retry) { retry.disabled = false; retry.textContent = 'Kiểm tra yêu cầu này'; }
+            if (bookingReady) setBookingReady(true);
+          });
+      }
+
       var bookingSubmitting = false;
       document.getElementById('bk-submit').addEventListener('click', function () {
         if (bookingSubmitting) return;
@@ -396,29 +454,9 @@
             location.href = 'login.html?next=' + encodeURIComponent(location.pathname.split('/').pop() + '?id=' + unitId);
             return;
           }
-          btn.disabled = true;
-          btn.textContent = 'Đang gửi yêu cầu…';
           var body = { unit_id: unitId, check_in: ci, check_out: co, adults: Math.max(1, Number(guests) || 1), children: 0 };
           if (promo) body.promotion_code = promo;
-          window.YangAPI.post('create-booking', body).then(function (j) {
-            if (j.success) {
-              var b = j.data;
-              UI.toast('Đã tạo yêu cầu đặt chỗ!', 'success');
-              setTimeout(function () {
-                location.href = 'booking-success.html?ref=' + encodeURIComponent((b && (b.booking_reference || b.reference)) || '') + '&id=' + (b && b.id || '');
-              }, 700);
-            } else {
-              bookingSubmitting = false;
-              setBookingReady(false, j._status === 409 ? 'Ngày vừa hết phòng — kiểm tra lại' : 'Kiểm tra lại phòng trống');
-              UI.handleError(j);
-              refreshQuote();
-            }
-          }).catch(function () {
-            bookingSubmitting = false;
-            setBookingReady(false, 'Kiểm tra lại phòng trống');
-            UI.toast('Không kết nối được máy chủ', 'error');
-            refreshQuote();
-          });
+          return submitDraft(draftStore.prepare(c.id, body), c.id);
         });
       });
     })();

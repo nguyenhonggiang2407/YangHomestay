@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-07",
+  "scope": "Cold-cache loopback mobile lab, not public hosting or field Core Web Vitals. No INP measured.",
+  "control": {
+    "report": "yang-home-mobile-control-contemporary.lighthouse.json",
+    "fetchTime": "2026-12-07T13:02:39.868Z",
+    "lighthouseVersion": "13.7.0",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "environment": {
+      "networkUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
+      "hostUserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "benchmarkIndex": 3241.5,
+      "credits": {
+        "axe-core": "4.14.1",
+        "ard": "0.91 (03063a3)"
+      }
+    },
+    "formFactor": "mobile",
+    "throttling": {
+      "rttMs": 150,
+      "throughputKbps": 1638.4,
+      "requestLatencyMs": 562.5,
+      "downloadThroughputKbps": 1474.5600000000002,
+      "uploadThroughputKbps": 675,
+      "cpuSlowdownMultiplier": 4
+    },
+    "throttlingMethod": "simulate",
+    "screenEmulation": {
+      "mobile": true,
+      "width": 412,
+      "height": 823,
+      "deviceScaleFactor": 1.75,
+      "disabled": false
+    },
+    "categories": {
+      "performance": 94,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "agentic-browsing": 100
+    },
+    "metrics": {
+      "largest-contentful-paint": {
+        "value": 3015.9028,
+        "unit": "millisecond"
+      },
+      "cumulative-layout-shift": {
+        "value": 0.009462638956184363,
+        "unit": "unitless"
+      },
+      "total-blocking-time": {
+        "value": 0,
+        "unit": "millisecond"
+      },
+      "first-contentful-paint": {
+        "value": 1659.8420999999998,
+        "unit": "millisecond"
+      }
+    },
+    "runtimeError": null,
+    "warnings": []
+  },
+  "current": {
+    "report": "yang-home-mobile-fonts-hero-controlled.lighthouse.json",
+    "fetchTime": "2026-12-07T13:02:48.346Z",
+    "lighthouseVersion": "13.7.0",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "environment": {
+      "networkUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
+      "hostUserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "benchmarkIndex": 3446,
+      "credits": {
+        "axe-core": "4.14.1",
+        "ard": "0.91 (03063a3)"
+      }
+    },
+    "formFactor": "mobile",
+    "throttling": {
+      "rttMs": 150,
+      "throughputKbps": 1638.4,
+      "requestLatencyMs": 562.5,
+      "downloadThroughputKbps": 1474.5600000000002,
+      "uploadThroughputKbps": 675,
+      "cpuSlowdownMultiplier": 4
+    },
+    "throttlingMethod": "simulate",
+    "screenEmulation": {
+      "mobile": true,
+      "width": 412,
+      "height": 823,
+      "deviceScaleFactor": 1.75,
+      "disabled": false
+    },
+    "categories": {
+      "performance": 97,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "agentic-browsing": 100
+    },
+    "metrics": {
+      "largest-contentful-paint": {
+        "value": 2333.3498,
+        "unit": "millisecond"
+      },
+      "cumulative-layout-shift": {
+        "value": 0.012168892891634728,
+        "unit": "unitless"
+      },
+      "total-blocking-time": {
+        "value": 0,
+        "unit": "millisecond"
+      },
+      "first-contentful-paint": {
+        "value": 1808.3498,
+        "unit": "millisecond"
+      }
+    },
+    "runtimeError": null,
+    "warnings": []
+  },
+  "attribution": "Use contemporaneous94→97 pair, not original62→98 pair because machine calibration changed substantially. No style/layout improvement claimed.",
+  "verifiedChanges": {
+    "externalFontRequests": {
+      "before": 16,
+      "after": 0
+    },
+    "heroTransferBytes": {
+      "before": 266267,
+      "after": 93059
+    },
+    "totalTransferSavedBytes": 83904,
+    "localFontTransferIncreasedBytes": 68115
+  },
+  "assets": "All original source JPEG and font licenses retained; byte-identical font copies and generated WebP checksums in assets manifests."
+}

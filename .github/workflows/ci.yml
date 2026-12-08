@@ -2,7 +2,7 @@ name: Local application checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, release/heliohost-20261208]
   pull_request:
   workflow_dispatch:
 
@@ -25,11 +25,16 @@ jobs:
           php backend/tests/test-availability.php
           php backend/tests/test-rbac.php
           php backend/tests/test-yangmatch-validation.php
+          php backend/tests/test-writable-test-guard.php
+          php backend/tests/test-customer-request-contract.php
+          php backend/tests/test-admin-password-tool.php
       - name: Verify Supabase HTTP connection reuse and request isolation
         run: python3 backend/tests/run-supabase-transport.py
       - name: Check browser script syntax
         run: |
           node tools/check-browser-syntax.mjs
+          node tools/check-assets.cjs
+          node --test customer/tests/*.test.cjs
       - name: Verify PHP web deployment archive
         run: python3 tools/build-web-release.py "$RUNNER_TEMP/yanghomestay-php-web.zip"
 
@@ -97,3 +102,78 @@ jobs:
             docs/test-results/browser-regression.json
             docs/test-results/browser-failure-*.json
             docs/screenshots/immersive/after/browser-failure-*.png
+
+  postgres-integration:
+    name: PostgreSQL booking concurrency and permissions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: yanghomestay_ci
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-only-local-postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d yanghomestay_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGDATABASE: yanghomestay_ci
+      PGUSER: postgres
+      PGPASSWORD: ci-only-local-postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run isolated database migrations and booking checks
+        run: python3 backend/tests/postgres-integration.py
+
+  php-postgrest-smoke:
+    name: PHP session and booking against disposable PostgREST
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: tests/browser/package-lock.json
+      - name: Install browser test dependencies
+        working-directory: tests/browser
+        run: npm ci
+      - name: Install Chromium
+        working-directory: tests/browser
+        run: npx playwright install --with-deps chromium
+      - name: Check PHP cURL and multibyte modules
+        run: |
+          php -r 'exit(extension_loaded("curl") && extension_loaded("mbstring") ? 0 : 1);'
+      - name: Parse smoke runner
+        run: python3 -m py_compile backend/tests/php-postgrest-smoke.py
+      - name: Exercise real PHP API through disposable PostgREST
+        run: python3 backend/tests/php-postgrest-smoke.py
+        env:
+          YANGHOMESTAY_BROWSER_SMOKE: '1'
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: php-postgrest-browser-evidence
+          path: test-results/browser
+
+  secrets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Scan working tree for secrets
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 dir /repo --config /repo/.gitleaks.toml --redact=100 --no-banner

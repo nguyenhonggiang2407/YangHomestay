@@ -1,0 +1,13 @@
+{
+  "name": "yanghomestay-release-checks",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "check": "node tools/check-assets.cjs",
+    "test": "node --test customer/tests/*.test.cjs",
+    "test:browser": "node tests/browser/php-booking.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

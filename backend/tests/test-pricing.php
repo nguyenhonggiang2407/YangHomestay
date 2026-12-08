@@ -94,5 +94,43 @@ echo "== 7. formatVnd ==\n";
 check('850.000 ₫', PricingService::formatVnd(850000) === '850.000 ₫');
 check('1.200.000 ₫', PricingService::formatVnd(1200000) === '1.200.000 ₫');
 
+echo "== 8. Giới hạn tính giá từng đêm ==\n";
+$end90 = (new DateTimeImmutable('2026-01-01'))->modify('+90 days')->format('Y-m-d');
+$bounded = PricingService::computeQuote($unit, [], '2026-01-01', $end90);
+check('90 đêm có đủ 90 snapshot và tổng giá đúng', count($bounded['nights']) === 90 && $bounded['subtotal'] === 90 * 850000);
+foreach ([(new DateTimeImmutable('2026-01-01'))->modify('+91 days')->format('Y-m-d'), '9999-12-31'] as $tooLong) {
+    try {
+        PricingService::computeQuote($unit, [], '2026-01-01', $tooLong);
+        check('không được tính giá khoảng vượt giới hạn', false);
+    } catch (ValidationException $error) {
+        check('từ chối trước khi lặp từng đêm, có lỗi ngày trả', isset($error->errors['check_out']));
+    }
+}
+
+echo "== 9. Thứ tự rate rule giống ORDER BY của PostgreSQL ==\n";
+$baseRule = ['id' => 100, 'name' => 'Default', 'start_date' => null, 'end_date' => null,
+    'day_of_week' => null, 'price' => 100000, 'priority' => 10, 'active' => true, 'updated_at' => '2026-01-01T00:00:00Z'];
+$weekday = array_replace($baseRule, ['id' => 101, 'day_of_week' => 7, 'price' => 170000]);
+$season = array_replace($baseRule, ['id' => 102, 'start_date' => '2026-08-01', 'end_date' => '2026-09-01', 'price' => 310000]);
+check('cùng priority: weekday-only thắng seasonal có hai biên', PricingService::pickRule([$season, $weekday], '2026-08-22')['id'] === 101);
+check('không phụ thuộc thứ tự input', PricingService::pickRule([$weekday, $season], '2026-08-22')['id'] === 101);
+$both = array_replace($season, ['id' => 103, 'day_of_week' => 7]);
+check('cùng weekday: hai biên thắng không biên', PricingService::pickRule([$weekday, $both], '2026-08-22')['id'] === 103);
+$oneBound = array_replace($baseRule, ['id' => 104, 'start_date' => '2026-08-01']);
+check('không weekday: hai biên thắng một biên', PricingService::pickRule([$oneBound, $season], '2026-08-22')['id'] === 102);
+check('một biên thắng không biên', PricingService::pickRule([$baseRule, $oneBound], '2026-08-22')['id'] === 104);
+$highPriority = array_replace($baseRule, ['id' => 105, 'priority' => 11]);
+check('priority vẫn là tiêu chí đầu', PricingService::pickRule([$both, $highPriority], '2026-08-22')['id'] === 105);
+$earlierLexicallyLater = array_replace($weekday, ['id' => 106, 'updated_at' => '2026-08-22T01:00:00+07:00']);
+$laterInstant = array_replace($weekday, ['id' => 107, 'updated_at' => '2026-08-21T19:00:00Z']);
+check('updated_at so thời điểm thật qua timezone', PricingService::pickRule([$earlierLexicallyLater, $laterInstant], '2026-08-22')['id'] === 107);
+$microOlder = array_replace($weekday, ['id' => 109, 'updated_at' => '2026-08-21T19:00:00.000001Z']);
+$microNewer = array_replace($weekday, ['id' => 108, 'updated_at' => '2026-08-21T19:00:00.000002Z']);
+check('updated_at giữ độ chính xác microsecond trước id', PricingService::pickRule([$microOlder, $microNewer], '2026-08-22')['id'] === 108);
+$sameInstant = array_replace($weekday, ['id' => 110, 'updated_at' => '2026-08-22T02:00:00+07:00']);
+check('cùng thời điểm: id DESC', PricingService::pickRule([$laterInstant, $sameInstant], '2026-08-22')['id'] === 110);
+$quoteTie = PricingService::computeQuote($unit, [$season, $weekday], '2026-08-22', '2026-08-23');
+check('quote dùng đúng rule thắng và giá snapshot', $quoteTie['nights'][0]['rate_rule_id'] === 101 && $quoteTie['subtotal'] === 170000);
+
 echo "\n─── KẾT QUẢ: $pass pass / $fail fail ───\n";
 exit($fail === 0 ? 0 : 1);
