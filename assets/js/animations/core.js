@@ -1,7 +1,7 @@
 import { heroMotion } from './hero.js';
 import { scrollReveal } from './scroll-reveal.js';
 import { filterDrawer } from '../components/filter-drawer.js';
-import { roomGallery } from '../components/gallery.js';
+import { roomGallery } from '../components/gallery.js?v=20261208';
 
 const cleanups = [];
 const media = matchMedia('(prefers-reduced-motion: reduce)');

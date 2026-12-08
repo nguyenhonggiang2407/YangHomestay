@@ -5,12 +5,11 @@ declare(strict_types=1);
  * CONCURRENCY TEST — 2 request gần như đồng thời cho CÙNG unit + CÙNG dates.
  * Yêu cầu: đúng 1 SUCCESS + 1 CONFLICT (409). Không bao giờ cả hai success.
  *
- * Chạy:  php tests/concurrency-test.php
- * Cách chạy 2 tiến trình song song (bash):
- *   php tests/concurrency-test.php --worker <customerId> <tag> &
- *   php tests/concurrency-test.php --worker <customerId> <tag> &
- *   wait
+ * Dùng môi trường Supabase thử cục bộ; xem docs/testing.md.
  */
+
+require_once __DIR__ . '/writable-test-guard.php';
+requireWritableTestTarget();
 
 require_once __DIR__ . '/../bootstrap.php';
 
@@ -24,8 +23,8 @@ if ($workerMode) {
     $tag = (string)($argv[$idx + 2] ?? '?');
     $res = (new BookingService())->create($customerId, [
         'unit_id'   => 13,
-        'check_in'  => '2026-11-10',
-        'check_out' => '2026-11-13',
+        'check_in'  => (string)($argv[$idx + 3] ?? ''),
+        'check_out' => (string)($argv[$idx + 4] ?? ''),
         'adults'    => 2,
         'children'  => 0,
     ]);
@@ -38,7 +37,7 @@ if ($workerMode) {
 require_once __DIR__ . '/../services/AuthService.php';
 require_once __DIR__ . '/../services/BookingService.php';
 
-$email = 'conc.' . time() . '@example.com';
+$email = 'conc.' . bin2hex(random_bytes(8)) . '@example.com';
 $auth = new AuthService();
 $reg = $auth->register(['full_name' => 'Concurrency Test', 'email' => $email, 'phone' => '0901234567', 'password' => 'ConcTest123!', 'confirm_password' => 'ConcTest123!']);
 if (empty($reg['success'])) {
@@ -48,10 +47,16 @@ if (empty($reg['success'])) {
 $customerId = (int)($reg['data']['id'] ?? 0);
 echo "customer_id=$customerId\n";
 
-$php = PHP_BINARY;
-$script = __FILE__;
-$cmd = '"' . $php . '" "' . $script . '" --worker ' . $customerId . ' A & "'
-     . $php . '" "' . $script . '" --worker ' . $customerId . ' B & wait';
+// Compute once in the parent; both workers receive identical future dates.
+$checkIn = new DateTimeImmutable('+30 days', new DateTimeZone('Asia/Ho_Chi_Minh'));
+$checkOut = $checkIn->modify('+3 days');
+$worker = static function (string $tag) use ($customerId, $checkIn, $checkOut): string {
+    return implode(' ', array_map('escapeshellarg', [
+        PHP_BINARY, __FILE__, '--worker', (string)$customerId, $tag,
+        $checkIn->format('Y-m-d'), $checkOut->format('Y-m-d'),
+    ]));
+};
+$cmd = $worker('A') . ' & ' . $worker('B') . ' & wait';
 exec($cmd, $out, $code);
 echo implode("\n", $out) . "\n";
 

@@ -1,0 +1,261 @@
+{
+  "date": "2026-12-07",
+  "base": "06de7ad3f92462e2799b4189a114147a6aa19598",
+  "scope": "Local disposable applications. No public hosting, real customers or production database tested.",
+  "sourceHashMethod": "SHA256 UTF8 CRLF normalized to LF",
+  "sourceHashes": {
+    "customer/booking-detail.html": "1ca758481a297c5c6569e83285177f47a06e4f3e0ac08ef0548b891db966f191",
+    "customer/booking-success.html": "3f5447515685f1fc10b57c1b4bd09b17f7151f35d0507e869ecbd5e7dfccd0ab",
+    "customer/bookings.html": "6d6dc805af302cf074a7c1ac7acee225772aa971e756e8bc58291c710e119ff7",
+    "customer/contact.html": "5bc780f3707679faa03c27f9efe9e641b8d8e9b0947ddf66f4cd919bf0e84f78",
+    "customer/css/style.css": "3192ed8eed598d7c58a749becd84c473c3bc8b5d63e0a7ed757395291c02fc82",
+    "customer/favorites.html": "5fe255fac15b9e360d3125357e77e56f63dd69633d3ef9a45dac5f655d50c1c6",
+    "customer/homestays.html": "a3c9aa0e11247c810462342a32a49a1db4a5b2fd9ca105d291bb382fe7d49532",
+    "customer/index.html": "149850e2c9f1d7b47d73f062758691ecfa8aa88a3496c116435196981df2ca41",
+    "customer/js/booking-draft.js": "b086d5c214d7bd1c512354dff22f12e3ffaf6a216232224472520592f048b10e",
+    "customer/js/gallery.js": "37e9930bbecac679e1a844a91bc23080b5b69ba3c9a429310370d52c3578c20b",
+    "customer/js/ui.js": "8a45dd619d99ce4d52d59778e54e33a70acf2247c8af8ec626ed96f5c47a575f",
+    "customer/login.html": "b284acfd2f7486bc2812c6f723984386d3a7870201dc3ef1f0d2904f2d5f485a",
+    "customer/profile.html": "1648870d850b445b17e002c552016f6c7b916d16f6f840142fdb957124852699",
+    "customer/property-detail.html": "bd473580a3b7034042d99ab1cfd86fc5ba3c50162f3f9057d5aa072d1441c67a",
+    "customer/register.html": "10beccb4adf7d563478eb8ed3e0af52b48f0142f82cb656923fb68bbfcbb80b9",
+    "customer/review.html": "d69d2ed3d770f12910d008379a17dda2657ff90f9e362c017aa46bcb9e71cc74",
+    "customer/unit-detail.html": "99dab0d18da62fe691b86aa64a447650b71ef11afba095907517dcbc91267135",
+    "customer/yangmatch.html": "74c0bb8cc33e559b8f0ddfe44e58c8f0d36fbfeab1ea2bb2bac0eaf781512786"
+  },
+  "accessibility": {
+    "timestamp": "2026-12-07T12:45:26.659Z",
+    "tool": "@axe-core/playwright4.14.1, Playwright1.56.1 bundled Chromium",
+    "scope": "Rendered anonymous local routes; default axe rules. Automated scans are not a complete WCAG conformance assessment.",
+    "audits": [
+      {
+        "name": "yang-detail-desktop",
+        "url": "http://127.0.0.1:65005/customer/unit-detail.html?id=1",
+        "violations": [],
+        "passes": 45,
+        "incomplete": 1,
+        "pageErrors": [],
+        "visual": {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "overflow": false,
+          "brokenImages": []
+        }
+      },
+      {
+        "name": "yang-gallery-desktop",
+        "url": "http://127.0.0.1:65005/customer/unit-detail.html?id=1 [dialog open]",
+        "violations": [],
+        "passes": 26,
+        "incomplete": 2,
+        "pageErrors": [],
+        "visual": {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "overflow": false,
+          "brokenImages": []
+        }
+      },
+      {
+        "name": "yang-detail-mobile",
+        "url": "http://127.0.0.1:65005/customer/unit-detail.html?id=1",
+        "violations": [],
+        "passes": 45,
+        "incomplete": 1,
+        "pageErrors": [],
+        "visual": {
+          "width": 390,
+          "scrollWidth": 390,
+          "overflow": false,
+          "brokenImages": []
+        }
+      },
+      {
+        "name": "yang-gallery-mobile",
+        "url": "http://127.0.0.1:65005/customer/unit-detail.html?id=1 [dialog open]",
+        "violations": [],
+        "passes": 26,
+        "incomplete": 2,
+        "pageErrors": [],
+        "visual": {
+          "width": 390,
+          "scrollWidth": 390,
+          "overflow": false,
+          "brokenImages": []
+        }
+      },
+      {
+        "name": "yang-home-desktop",
+        "url": "http://127.0.0.1:65005/customer/index.html",
+        "scannedAt": "2026-12-07T12:45:35.543Z",
+        "violations": [],
+        "passes": 46,
+        "incomplete": 1,
+        "pageErrors": [],
+        "visual": {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "overflow": false,
+          "brokenImages": []
+        }
+      },
+      {
+        "name": "yang-home-mobile",
+        "url": "http://127.0.0.1:65005/customer/index.html",
+        "scannedAt": "2026-12-07T12:45:46.23Z",
+        "violations": [],
+        "passes": 46,
+        "incomplete": 1,
+        "pageErrors": [],
+        "visual": {
+          "width": 390,
+          "scrollWidth": 390,
+          "overflow": false,
+          "brokenImages": []
+        }
+      }
+    ],
+    "conditions": {
+      "headless": true,
+      "reducedMotion": "reduce",
+      "viewports": [
+        {
+          "name": "desktop",
+          "width": 1440,
+          "height": 1000
+        },
+        {
+          "name": "mobile",
+          "width": 390,
+          "height": 844
+        }
+      ],
+      "axeEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36",
+      "note": "Anonymous local seeded demo; default axe rules. Automated testing does not establish complete WCAG conformance. Six detail/gallery/shop entries retained from the final full run; four homepage entries rerun after final ARIA role fixes."
+    },
+    "interactionChecks": [
+      {
+        "name": "gallery zoom + keyboard pan + Escape",
+        "viewport": "desktop 1440x1000",
+        "passed": true,
+        "focusedStage": true,
+        "scrollLeft": 40,
+        "scrollWidth": 2367,
+        "clientWidth": 1440
+      },
+      {
+        "name": "gallery zoom + keyboard pan + Escape",
+        "viewport": "mobile 390x844",
+        "passed": true,
+        "focusedStage": true,
+        "scrollLeft": 40,
+        "scrollWidth": 643,
+        "clientWidth": 390
+      }
+    ]
+  },
+  "browser": {
+    "chromium": [
+      {
+        "engine": "chromium",
+        "width": 1440,
+        "galleryKeyboard": true,
+        "maxStay": true,
+        "committedBookingId": 16,
+        "retrySameKeyAndBooking": true,
+        "reloadRecovery": true
+      },
+      {
+        "engine": "chromium",
+        "width": 390,
+        "galleryKeyboard": true,
+        "maxStay": true,
+        "committedBookingId": 17,
+        "retrySameKeyAndBooking": true,
+        "reloadRecovery": true
+      },
+      {
+        "engine": "chromium",
+        "width": 360,
+        "galleryKeyboard": true,
+        "maxStay": true,
+        "committedBookingId": 18,
+        "retrySameKeyAndBooking": true,
+        "reloadRecovery": true
+      }
+    ],
+    "firefox": [
+      {
+        "engine": "firefox",
+        "width": 1440,
+        "galleryKeyboard": true,
+        "maxStay": true,
+        "committedBookingId": 19,
+        "retrySameKeyAndBooking": true,
+        "reloadRecovery": true
+      },
+      {
+        "engine": "firefox",
+        "width": 390,
+        "galleryKeyboard": true,
+        "maxStay": true,
+        "committedBookingId": 20,
+        "retrySameKeyAndBooking": true,
+        "reloadRecovery": true
+      },
+      {
+        "engine": "firefox",
+        "width": 360,
+        "galleryKeyboard": true,
+        "maxStay": true,
+        "committedBookingId": 21,
+        "retrySameKeyAndBooking": true,
+        "reloadRecovery": true
+      }
+    ],
+    "webkit": [
+      {
+        "engine": "webkit",
+        "width": 1440,
+        "galleryKeyboard": true,
+        "maxStay": true,
+        "committedBookingId": 22,
+        "retrySameKeyAndBooking": true,
+        "reloadRecovery": true
+      },
+      {
+        "engine": "webkit",
+        "width": 390,
+        "galleryKeyboard": true,
+        "maxStay": true,
+        "committedBookingId": 23,
+        "retrySameKeyAndBooking": true,
+        "reloadRecovery": true
+      },
+      {
+        "engine": "webkit",
+        "width": 360,
+        "galleryKeyboard": true,
+        "maxStay": true,
+        "committedBookingId": 24,
+        "retrySameKeyAndBooking": true,
+        "reloadRecovery": true
+      }
+    ]
+  },
+  "backend": {
+    "pricing": 36,
+    "availability": 21,
+    "rbac": 14,
+    "writableGuardScenarios": 13,
+    "controllerChecks": 479,
+    "passwordHelper": 16,
+    "postgresGroups": 13,
+    "nativePhpPostgrestGroups": 11,
+    "migrations": 17
+  }
+}

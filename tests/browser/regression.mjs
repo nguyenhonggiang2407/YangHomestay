@@ -79,9 +79,17 @@ await test('real customer UI: register, login, favorite, quote, one booking subm
     assert.equal(quote.success, true);
     let writes = 0;
     page.on('request', request => { if (request.method() === 'POST' && request.url().includes('action=create-booking')) writes++; });
+    // Capture the real upstream body before receipt navigation can evict it
+    // from the browser's network resources.
+    let created;
+    await page.route('**/backend/customer-api.php?action=create-booking', async route => {
+      const response = await route.fetch();
+      created = await response.json();
+      await route.fulfill({ response });
+    });
     const createdResponse = page.waitForResponse(response => response.url().includes('action=create-booking'));
     await page.locator('#bk-submit').dblclick();
-    const created = await (await createdResponse).json();
+    await createdResponse;
     assert.equal(created.success, true);
     bookingId = created.data.id;
     assert.equal(created.data.total_amount, quote.data.total_amount);
@@ -151,7 +159,7 @@ for (const [engine, launcher] of [['chromium', chromium], ['firefox', firefox], 
       await page.keyboard.press('ArrowRight');
       await expect(page.locator('#viewer-count')).not.toHaveText(firstCount);
       await gallery.getByRole('button', { name: 'Phóng to', exact: true }).click();
-      await expect(gallery.getByRole('button', { name: 'Phóng to', exact: true })).toHaveAttribute('aria-pressed', 'true');
+      await expect(gallery.getByRole('button', { name: 'Thu gọn', exact: true })).toHaveAttribute('aria-pressed', 'true');
       await page.keyboard.press('Escape');
       await expect(gallery).not.toBeVisible();
       await expect(opener).toBeFocused();

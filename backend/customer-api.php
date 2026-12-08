@@ -17,7 +17,26 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
 $method = $_SERVER['REQUEST_METHOD'];
-$action = $_GET['action'] ?? '';
+$action = is_string($_GET['action'] ?? null) ? $_GET['action'] : '';
+
+// Enforce the action's method before authentication, body parsing or database
+// access. A GET carrying a JSON body must never reach a mutation without CSRF.
+$actionMethods = [
+    'get-csrf' => 'GET', 'check-auth' => 'GET',
+    'register' => 'POST', 'login' => 'POST', 'logout' => 'POST',
+    'properties' => 'GET', 'property-detail' => 'GET', 'units' => 'GET',
+    'unit-detail' => 'GET', 'units-by-property' => 'GET',
+    'availability' => 'GET', 'booking-quote' => 'GET',
+    'yangmatch' => 'POST', 'contact' => 'POST',
+    'get-profile' => 'GET', 'update-profile' => 'POST', 'change-password' => 'POST',
+    'create-booking' => 'POST', 'my-bookings' => 'GET', 'booking-detail' => 'GET',
+    'cancel-booking' => 'POST', 'favorites' => 'GET', 'add-favorite' => 'POST',
+    'remove-favorite' => 'POST', 'create-review' => 'POST',
+];
+if (isset($actionMethods[$action]) && $method !== $actionMethods[$action]) {
+    header('Allow: ' . $actionMethods[$action]);
+    ApiResponse::fail('Method not allowed', 405);
+}
 
 /* ── Helper: chuyển kết quả service → JSON response ── */
 function respond(array $r): void

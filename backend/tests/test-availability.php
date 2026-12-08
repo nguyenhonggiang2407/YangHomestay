@@ -34,6 +34,11 @@ check('sai format → lỗi', AvailabilityService::validateDates('not-a-date', $
 check('check_out <= check_in → lỗi', AvailabilityService::validateDates($checkIn, $checkIn) !== null);
 check('check_out trước check_in → lỗi', AvailabilityService::validateDates($checkOut, $checkIn) !== null);
 check('check_in quá khứ → lỗi', AvailabilityService::validateDates($past, $pastOut) !== null);
+check('90 đêm được chấp nhận', AvailabilityService::validateDates($checkIn, $today->modify('+120 days')->format('Y-m-d')) === null);
+check('91 đêm bị từ chối', AvailabilityService::validateDates($checkIn, $today->modify('+121 days')->format('Y-m-d')) !== null);
+check('khoảng rất lớn bị từ chối', AvailabilityService::validateDates($checkIn, '9999-12-31') !== null);
+check('replay có thể dùng ngày cũ hợp lệ', AvailabilityService::validateDates($past, $pastOut, true) === null);
+check('cho replay không bỏ giới hạn độ dài', AvailabilityService::validateDates('2000-01-01', '9999-12-31', true) !== null);
 
 echo "\n== 2. Overlap convention (check_in inclusive / check_out exclusive) ==\n";
 // Giả lập: booking hiện tại 20/08 → 23/08 (3 đêm: 20, 21, 22). Bán lại được từ 23/08.

@@ -11,9 +11,9 @@
 
   <link rel="stylesheet" href="../assets/css/fonts.css?v=20261126">
   <link rel="stylesheet" href="../assets/css/tokens.css?v=20261126">
-  <link rel="stylesheet" href="../assets/css/immersive.css?v=20261126">
+  <link rel="stylesheet" href="../assets/css/immersive.css?v=20261208">
   <link rel="stylesheet" href="../assets/css/motion.css?v=20261126">
-  <script type="module" src="../assets/js/animations/core.js?v=20261126"></script>
+  <script type="module" src="../assets/js/animations/core.js?v=20261208"></script>
 </head>
 <body>
 
@@ -49,7 +49,7 @@
   <script src="js/config.js?v=20261126"></script>
   <script src="js/api.js?v=20261126"></script>
   <script src="../assets/js/image-variants.js?v=20261126"></script>
-  <script src="js/ui.js?v=20261126"></script>
+  <script src="js/ui.js?v=20261208"></script>
   <script>
     (function () {
       'use strict';
@@ -64,15 +64,16 @@
       function fail(message) {
         document.getElementById('success-title').textContent = 'Chưa xác minh được yêu cầu';
         document.getElementById('success-status').textContent = message;
-        retry.hidden = !/^\d+$/.test(id);
+        retry.hidden = !/^[1-9]\d*$/.test(id);
       }
       function load() {
         retry.hidden = true;
-        if (!/^\d+$/.test(id)) { fail('Vui lòng mở đơn đặt từ danh sách đơn của bạn.'); return; }
+        if (!/^[1-9]\d*$/.test(id)) { fail('Vui lòng mở đơn đặt từ danh sách đơn của bạn.'); return; }
         window.YangAPI.get('booking-detail', { id: id }).then(function (j) {
           if (!j.success || !j.data) { fail(j.message || 'Bạn cần đăng nhập để xem đơn đặt của mình.'); return; }
           var b = j.data;
-          document.getElementById('success-title').textContent = b.status === 'pending' ? 'Yêu cầu đặt chỗ đã được tạo' : 'Thông tin đơn đặt';
+          var headings = { pending: 'Yêu cầu đặt chỗ đã được tạo', confirmed: 'Đặt chỗ đã được xác nhận', checkin: 'Bạn đang lưu trú', checkout: 'Kỳ lưu trú đã hoàn thành', cancelled: 'Yêu cầu đặt chỗ đã hủy' };
+          document.getElementById('success-title').textContent = headings[b.status] || 'Thông tin đơn đặt';
           document.getElementById('success-status').textContent = 'Trạng thái: ' + UI.statusLabel(b.status) + '. Trang này không xác nhận thanh toán trực tuyến.';
           document.getElementById('success-mark').hidden = b.status === 'cancelled';
           document.getElementById('booking-summary').hidden = false;

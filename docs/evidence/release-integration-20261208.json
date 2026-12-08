@@ -1,0 +1,222 @@
+{
+  "recordedAt": "2026-12-07T19:21:18+00:00",
+  "branch": "release/heliohost-20261208",
+  "interfaceBaseCommit": "8fd35066813f13115d12c719a522e5562b0f01ac",
+  "phpSafetySourceCommit": "0ac986d1714ac05337f79da7769afdee93c959ce",
+  "environment": {
+    "php": "8.4.28",
+    "postgresql": "17.12",
+    "postgrest": "16.7",
+    "transport": "TLS loopback; isolated disposable databases; no cloud configuration read"
+  },
+  "checks": {
+    "phpSyntax": "pass, all tracked PHP",
+    "purePhp": {
+      "pricing": 36,
+      "availability": 21,
+      "rbac": 14,
+      "districtValidation": 4,
+      "writableGuard": 13,
+      "actualControllerDispatch": 479,
+      "offlinePasswordHelper": 16
+    },
+    "transport": {
+      "passed": true,
+      "tcpConnections": 1,
+      "requests": [
+        "GET",
+        "POST",
+        "GET"
+      ],
+      "requestAndResponseIsolation": true
+    },
+    "browserSyntax": {
+      "scripts": 32,
+      "failures": 0
+    },
+    "javascriptUnit": {
+      "passed": 11,
+      "failed": 0
+    },
+    "postgresIntegration": {
+      "groupsPassed": 13,
+      "migrations": "001-017",
+      "fixtureNameAdapter": "only the hardcoded CI database name substituted in memory for an isolated random local name; repository guard unchanged"
+    },
+    "phpHttp": {
+      "groupsPassed": 11,
+      "realPostgrest": true
+    },
+    "phpBrowser": [
+      {
+        "engine": "chromium",
+        "width": 1440,
+        "galleryKeyboard": true,
+        "maxStay": true,
+        "committedBookingId": 13,
+        "retrySameKeyAndBooking": true,
+        "reloadRecovery": true,
+        "csrfRetryRecovery": true
+      },
+      {
+        "engine": "chromium",
+        "width": 390,
+        "galleryKeyboard": true,
+        "maxStay": true,
+        "committedBookingId": 14,
+        "retrySameKeyAndBooking": true,
+        "reloadRecovery": true,
+        "csrfRetryRecovery": true
+      },
+      {
+        "engine": "chromium",
+        "width": 360,
+        "galleryKeyboard": true,
+        "maxStay": true,
+        "committedBookingId": 15,
+        "retrySameKeyAndBooking": true,
+        "reloadRecovery": true,
+        "csrfRetryRecovery": true
+      }
+    ],
+    "gitleaks": {
+      "version": "8.30.1",
+      "findings": 0,
+      "mode": "dir working tree; default rules plus exact reviewed UUID fixtures"
+    },
+    "assets": "pass existing immersive font/license and responsive WebP checksums",
+    "javaBooking": {
+      "passed": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "postgresql": "embedded 17.11",
+      "migrations": "001-017",
+      "sourceChanged": false
+    }
+  },
+  "limits": [
+    "Local tests do not prove Apache or managed Supabase gateway/Auth/Storage behavior.",
+    "Old candidate Lighthouse/axe measurements are not measurements of this integration.",
+    "No hosting upload, database migration or Java deployment was performed by the integration task."
+  ],
+  "finalReview": {
+    "reviewedAt": "2026-12-08T03:02:10.555Z",
+    "sourceHashes": {
+      "algorithm": "SHA-256 UTF-8 with LF line endings",
+      "files": [
+        {
+          "path": "backend/customer-api.php",
+          "sha256": "334d6fd415f60a88dd8ff822842be23e578468add714b6096310e236f0d0877b"
+        },
+        {
+          "path": "backend/api.php",
+          "sha256": "50da8285f64103b18899eadfbc043fff9c225613882857733922edff442df58c"
+        },
+        {
+          "path": "backend/services/BookingService.php",
+          "sha256": "16a8729aea680ba9561a37ed72346cb3be929723fdd86ed7a41045eb0c61b31b"
+        },
+        {
+          "path": "backend/services/PricingService.php",
+          "sha256": "25d889775041ab301abf289450b72bcef664410c171111bac369c20c0c568351"
+        },
+        {
+          "path": "backend/services/AvailabilityService.php",
+          "sha256": "fb1027ca09c9fadfc1a00f3dde31a3e5ed2de9053d03d24cb561c173c73db812"
+        },
+        {
+          "path": "backend/lib/Validation.php",
+          "sha256": "c81d28399053da72b905b5cbaec67cc8d67744f2e9b27b75c3bffd22023548c0"
+        },
+        {
+          "path": "customer/unit-detail.html",
+          "sha256": "5c3ac903c3d6ca5c2265fdee68490f94e0a17b3235ab9c64fa573634294d705a"
+        },
+        {
+          "path": "customer/booking-success.html",
+          "sha256": "5c6556b66f67eb5d4408b66adb63e7eb94955d1fb68dcba44d7a1e8efb42833b"
+        },
+        {
+          "path": "customer/js/booking-draft.js",
+          "sha256": "53c76caeb088d9d3e3aad001d00b5fe6397c5938e162fe280c1e9b755152a032"
+        },
+        {
+          "path": "customer/js/ui.js",
+          "sha256": "978b178267868dbb4059aa7d8f995d90f88ddc3d616af2bb95e6edad60fe2619"
+        },
+        {
+          "path": "assets/js/components/gallery.js",
+          "sha256": "185c19dbf2e379587761008d40d624d413456ce4887c1f68fc5b20c247680350"
+        },
+        {
+          "path": "tests/browser/php-booking.cjs",
+          "sha256": "1d50cde4ae7bc8175ee3c63ef00683fdf998625bc7f5d37fa84037f945d6080f"
+        },
+        {
+          "path": "database/supabase/014_booking_concurrency_hardening.sql",
+          "sha256": "edb6517b5628acd9a281f5b0d9a9b7b23183ba252852c9c11df7abfc5d5f4f49"
+        },
+        {
+          "path": "database/supabase/015_booking_idempotency.sql",
+          "sha256": "c47f6cbf890a450903a6b09826314dfd0c11cef049fdc24a1ec971479d6036ec"
+        },
+        {
+          "path": "database/supabase/016_booking_stay_limit.sql",
+          "sha256": "2f0d87e2b2bfed9d6b6f95b609cdb7a39b51209559a3a452b9f39da5c3715285"
+        },
+        {
+          "path": "database/supabase/017_disable_shared_seed_accounts.sql",
+          "sha256": "13a512ec8133bd58ea46e04cf0fdf87527cd506dd7feabbf356b738893de5107"
+        }
+      ]
+    },
+    "workspaceArtifacts": [
+      {
+        "path": "outputs/yang-integrated-browser-20261208/results-chromium.json",
+        "sha256": "b29d6fed1277ca07f1e5be51ab64ed903d64fabb42d401b0f7e4ac8c470d6840",
+        "bytes": 684,
+        "modifiedAt": "2026-12-07T19:13:46.105Z"
+      },
+      {
+        "path": "outputs/yang-integrated-gitleaks-20261208-final.json",
+        "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "bytes": 3,
+        "modifiedAt": "2026-12-07T19:24:57.691Z"
+      },
+      {
+        "path": "work/tooling/yang-release-java-verify.log",
+        "sha256": "95c6956bc13055ad1079f14ac6aef0147641166e129d66142a8323d05f0f156a",
+        "bytes": 21370,
+        "modifiedAt": "2026-12-07T19:23:22.172Z"
+      }
+    ],
+    "confirmed": {
+      "javascriptUnit": {
+        "passed": 11,
+        "failed": 0
+      },
+      "nativeDemoSnapshotMatchesCurrentBookingAndGallerySource": true,
+      "protectedLivePhpFilesUnchanged": true,
+      "migrations001through013Unchanged": true,
+      "javaSourceAndDemoWorkflowUnchanged": true,
+      "ciPushIncludesReleaseBranch": true
+    },
+    "ci": "Fresh full CI will run on release/heliohost-20261208 after this merge commit is pushed.",
+    "initialRemoteRun": {
+      "commit": "fd592db2555a9e9b85ece689ef3fbdf6f725bb58",
+      "url": "https://github.com/nguyenhonggiang2407/YangHomestay/actions/runs/47976073468",
+      "passed": [
+        "verify",
+        "java-booking",
+        "browser-regression",
+        "postgres-integration",
+        "php-postgrest-smoke"
+      ],
+      "failed": [
+        "secrets"
+      ],
+      "note": "Default secret scan reported two findings after API file digests were added as JSON property values; evidence is now serialized as path/sha256 records. Final branch CI remains required."
+    }
+  }
+}

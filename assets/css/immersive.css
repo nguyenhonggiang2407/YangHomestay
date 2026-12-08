@@ -126,3 +126,8 @@ body .hamburger{align-items:center;justify-content:center;flex-direction:column;
 body .hamburger span{display:block;width:18px;height:2px;margin:0;flex:none;background:var(--primary);transition:transform var(--motion-fast),opacity var(--motion-fast)}
 /* Solid editorial surfaces do not need inherited GPU-heavy glass effects. */
 body :is(.site-header,.btn-hero-ghost,.badge,.image-icon){backdrop-filter:none;-webkit-backdrop-filter:none}
+
+/* Keep an uncertain booking recoverable without changing the editorial layout. */
+.booking-recovery{padding:18px;margin-top:18px;background:var(--surface-alt);border:1px solid var(--border);border-radius:4px;font-size:13px;color:var(--text)}
+.booking-recovery p{line-height:1.7;margin:8px 0 14px}.booking-recovery a{display:inline-block;margin-top:12px;text-decoration:underline}
+.viewer-stage:focus-visible{outline:3px solid #edc7a3;outline-offset:-4px}

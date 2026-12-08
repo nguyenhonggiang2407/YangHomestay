@@ -191,3 +191,7 @@ Repository chưa khai báo giấy phép tổng thể cho mã ứng dụng; khôn
 tái sử dụng source từ việc repository công khai. Giấy phép ảnh và thư viện có
 phạm vi riêng. Đợt cập nhật portfolio này không đổi quyền tác giả hoặc cấp phép
 lại mã nguồn/ảnh đã có.
+
+## PHP safety update integrated with interface 2.0
+
+The release combines the live immersive interface and HTTP connection reuse at `8fd3506` with customer-scoped booking retry receipts, a 90-night stay limit, atomic promotion limits, pricing parity and shared seed-account deactivation from `0ac986d`. Java remains an independent alternative and keeps its existing checks. See [deployment](docs/deployment.md), [booking recovery](docs/booking-retries.md) and [tests](docs/testing.md). Existing demo data and host configuration must be preserved; apply only missing migrations 014–017 after the restore rehearsal.
