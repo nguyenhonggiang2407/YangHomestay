@@ -14,7 +14,7 @@ không phải bằng chứng có phòng thật đang cho thuê. [Nguồn và ph�
 
 ## Video demo
 
-[Xem hoặc tải MP4 1080p](docs/demo/yanghomestay-1080p.mp4) · 78 giây quay luồng khách truy cập: xem danh sách homestay và chi tiết một căn. Không đăng nhập, gửi yêu cầu đặt phòng hay thanh toán.
+[Xem hoặc tải MP4 1080p](docs/demo/yanghomestay-1080p.mp4) · [Ảnh bìa](docs/demo/yanghomestay-thumbnail.jpg) · 76 giây, quay mới ngày 08/12/2026 trên demo web công khai (`8fd3506`): danh sách, ảnh căn và báo giá khi chọn ngày. Không đăng nhập hay tạo đặt phòng; không phải demo của PR #16.
 
 ## Chức năng
 
