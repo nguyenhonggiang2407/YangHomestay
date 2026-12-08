@@ -1,0 +1,6 @@
+/* Preserve original operational colors and shapes; retain accessibility. */
+body :is(a,button,input,select,textarea):focus-visible{outline:3px solid #987029;outline-offset:3px}
+body :is(.table-wrap,.table-container){overflow-x:auto;overscroll-behavior-x:contain}
+body :is(input,select,textarea){min-height:42px}
+@media(max-width:600px){body .content,body .main-content{padding:16px}body .modal-box{max-width:calc(100vw - 24px)}body .kpi-grid[style]{grid-template-columns:repeat(2,minmax(0,1fr))!important}body .kpi{min-width:0}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

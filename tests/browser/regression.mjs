@@ -2,12 +2,13 @@ import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import os from 'node:os';
 import { chromium, firefox, webkit, expect } from '@playwright/test';
 
 const base = new URL(process.env.QA_BASE_URL || 'http://127.0.0.1:18778');
 if (!['127.0.0.1', 'localhost'].includes(base.hostname)) throw Error('Writes are restricted to the isolated local QA database.');
-const output = path.resolve(import.meta.dirname, '../../docs/test-results');
-const screenshots = path.resolve(import.meta.dirname, '../../docs/screenshots/immersive/after');
+const output = path.resolve(process.env.YANGHOMESTAY_BROWSER_OUTPUT || path.join(os.tmpdir(), 'yang-browser-regression'));
+const screenshots = path.join(output, 'screenshots');
 await fs.mkdir(output, { recursive: true });
 await fs.mkdir(screenshots, { recursive: true });
 const observations = [];
@@ -175,8 +176,15 @@ for (const [engine, launcher] of [['chromium', chromium], ['firefox', firefox], 
       await page.locator('[data-q="q3"] [data-val="workspace"]').click();
       await page.locator('#q-next').click();
       await page.locator('[data-q="q2"] [data-val="quiet"]').click();
-      await page.locator('#match-check-in').fill(arrival);
-      await page.locator('#match-check-out').fill(departure);
+      const capabilities = (await api(ctx, 'get-csrf')).data?.capabilities || {};
+      const staySearch = capabilities.yangmatch_stay_search === true;
+      if (process.env.YANGHOMESTAY_TEST_BACKEND === 'java') assert.equal(staySearch, true, 'Java preview must retain trip-aware YangMatch');
+      // PHP and Java advertise their supported recommendation contract.
+      // Java must still exercise dates; PHP keeps its existing preference flow.
+      if (staySearch) {
+        await page.locator('#match-check-in').fill(arrival);
+        await page.locator('#match-check-out').fill(departure);
+      }
       const resultResponse = page.waitForResponse(response => response.url().includes('action=yangmatch') && response.request().method() === 'POST');
       await page.locator('#q-next').click();
       const result = await (await resultResponse).json();
@@ -186,7 +194,7 @@ for (const [engine, launcher] of [['chromium', chromium], ['firefox', firefox], 
       await expect(page.locator('#results .card').first()).toBeVisible();
       await expect(page.locator('#quiz-progress-label')).toHaveText(/^6\s*\/\s*6/);
       assert.deepEqual(problems, []);
-      observations.push({ name: `${engine}-dialogs-quiz-reduced-motion`, passed: true, matches: result.data.matches.length });
+      observations.push({ name: `${engine}-dialogs-quiz-reduced-motion`, passed: true, matches: result.data.matches.length, staySearchAvailable: staySearch, tripDatesTested: staySearch });
     } catch (error) {
       const diagnostic = await page.evaluate(() => {
         const button = document.getElementById('hamburger');

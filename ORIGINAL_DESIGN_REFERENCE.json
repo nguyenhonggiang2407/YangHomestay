@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 1,
+  "project": "YangHomestay",
+  "recordedAt": "2026-12-08T13:41:07.117Z",
+  "selectedReference": {
+    "id": "october-2026-original-split",
+    "description": "Owner-selected split cream hero with original room photograph, Lora/Be Vietnam Pro and forest/cream palette.",
+    "selection": "Selected by the recovery owner for local review under the preserve-original-design correction.",
+    "publicDeployment": "Requires user approval; this reference does not approve public deployment or photo licensing."
+  },
+  "sourceEvidence": {
+    "selectedSnapshot": {
+      "reference": "2026-10-05/new-chat/work/YangHomestay",
+      "hasGitHistory": false,
+      "index": {
+        "path": "customer/index.html",
+        "sha256": "d2451f479014f357d7519968e7d107551f6185c8fcc0137950100bcc529c3616",
+        "normalizedLfSha256": "02001def1bd38d15fead566513d5cda44f5c7648cd3c25544709c7b4e164fded"
+      },
+      "stylesheet": {
+        "path": "customer/css/style.css",
+        "bytes": 41342,
+        "sha256": "63e0a8c3cfcac3460b3e85743f412dd2ad9a4d7707c37a71592b97a431785c08",
+        "normalizedLfSha256": "dbf7d84f8759758c057eed620428afe456ae8a4d10bccba857eee0151a3355e9"
+      },
+      "heroSectionNormalizedLfSha256": "77775cf67be1b462c156f8aba03e0311f9832ffb5d69c97f35de8160586a4f5d"
+    },
+    "archives": [
+      {
+        "reference": "2026-10-05/new-chat/outputs/YangHomestay-upgrade.zip",
+        "bytes": 104503,
+        "sha256": "2d5b8d9ba5d51747264e1b897e9ecce86c3eff722b37de14a389fa8375f2ab0d",
+        "role": "Selected split-layout frontend delta; verified index/CSS/UI public entries only.",
+        "publicEntries": [
+          {
+            "path": "customer/index.html",
+            "normalizedLfSha256": "02001def1bd38d15fead566513d5cda44f5c7648cd3c25544709c7b4e164fded"
+          },
+          {
+            "path": "customer/css/style.css",
+            "normalizedLfSha256": "dbf7d84f8759758c057eed620428afe456ae8a4d10bccba857eee0151a3355e9"
+          },
+          {
+            "path": "customer/js/ui.js",
+            "normalizedLfSha256": "7ea4d50071796013a150ce19554b701cc94d7745faf7a12be4230cf4953fe15b"
+          }
+        ]
+      },
+      {
+        "reference": "2026-10-05/new-chat/work/YangHomestay-original-private.zip",
+        "bytes": 25840053,
+        "sha256": "cf8161cfdad589be0dd4295f4c10fb7d7da2506c9af1f2af80f4ac2c2a9f0f99",
+        "role": "Earlier full-bleed source, distinct from the selected split layout; no private entries read or extracted.",
+        "publicEntries": [
+          {
+            "path": "customer/index.html",
+            "normalizedLfSha256": "7dcde38dd0d07b7010193283da1402df99ac53fcdb1482763ac0171bd529c529"
+          },
+          {
+            "path": "customer/css/style.css",
+            "normalizedLfSha256": "3ceef1d566866a97f777a28b1dd22bc1dd4b3dcd4588f1eadab54cfc6616f85d"
+          },
+          {
+            "path": "assets/images/homestays/hero-hanoi-boutique.jpg",
+            "sha256": "2e296ce9620509a6bae227592f49a78ab6d1b16d2e2a9eabbffd0290f7d33fab"
+          }
+        ]
+      }
+    ],
+    "hostedScreenshotReference": "docs/screenshots/home-desktop.jpg",
+    "screenshotProvenance": "docs/screenshots/README.md identifies this as the 03/11/2026 hosted HTTPS split-layout capture; it does not prove a Git commit recreates that layout."
+  },
+  "historicalGitReferences": [
+    {
+      "commit": "bb327faef537d1f94ea548bd5c2ee6273d1ed85b",
+      "role": "Original Git photography/content baseline; full-bleed source, not selected split markup."
+    },
+    {
+      "commit": "f7d4871923624027d3dd7c589f59521adfc52012",
+      "role": "Adds hosted screenshot evidence; source at this commit was already full-bleed."
+    },
+    {
+      "commit": "8fd35066813f13115d12c719a522e5562b0f01ac",
+      "role": "Immersive 2.0 deployed reference and PHP transport improvements; not the selected visual reference."
+    },
+    {
+      "pullRequest": 7,
+      "url": "https://github.com/nguyenhonggiang2407/YangHomestay/pull/7",
+      "headCommit": "8fd35066813f13115d12c719a522e5562b0f01ac",
+      "baseCommit": "b4dc7c1b71f87c02e6755f897a33e21fc591cd56",
+      "role": "Documents the later immersive change; reviewed as provenance, not approved identity replacement."
+    }
+  ],
+  "preservedFunctionalBaseCommit": "551355559d5c213a6e9b133683eaa04e8f76b8e4",
+  "contract": {
+    "originalStylesheet": {
+      "path": "assets/css/original-customer.css",
+      "normalizedLfSha256": "dbf7d84f8759758c057eed620428afe456ae8a4d10bccba857eee0151a3355e9",
+      "normalization": "UTF-8; CRLF converted to LF; optional UTF-8 BOM removed."
+    },
+    "functionalStylesheet": "assets/css/preserved-enhancements.css",
+    "fonts": {
+      "stylesheet": "assets/css/fonts.css",
+      "normalizedLfSha256": "6e8dd1302dfa6f7b329f17162a254bfdea923886579627c88eb231e4f7134c90",
+      "families": [
+        "Be Vietnam Pro",
+        "Lora"
+      ],
+      "licenses": [
+        {
+          "path": "assets/fonts/BeVietnamPro-OFL.txt",
+          "normalizedLfSha256": "6b7f8f73609a25ea78c891e34cf37b06f8a676b7ea986e941e43b009110f2a85",
+          "license": "SIL Open Font License 1.1"
+        },
+        {
+          "path": "assets/fonts/Lora-OFL.txt",
+          "normalizedLfSha256": "1d9a970809ac804b582a6ce7f0ebc4e7fefcbfd7ff6299cad35ee656a21be716",
+          "license": "SIL Open Font License 1.1"
+        }
+      ]
+    },
+    "palette": {
+      "--bg": "#f7f5ef",
+      "--surface": "#fffdf8",
+      "--surface-alt": "#eceee6",
+      "--surface-deep": "#e7e2d7",
+      "--primary-dark": "#203c32",
+      "--primary": "#315646",
+      "--primary-light": "#7c8d76",
+      "--terracotta": "#a85034",
+      "--gold": "#b18b4e",
+      "--text": "#22362e",
+      "--text-soft": "#626b60",
+      "--border": "#dddeda",
+      "--border-soft": "#e8e8df",
+      "--muted": "#737970",
+      "--success": "#356b49",
+      "--danger": "#a33835",
+      "--warn": "#97732b"
+    },
+    "typography": {
+      "--font-serif": "\"lora\",georgia,\"times new roman\",serif",
+      "--font-sans": "\"be vietnam pro\",\"segoe ui\",system-ui,sans-serif"
+    },
+    "customerPages": [
+      "customer/booking-detail.html",
+      "customer/booking-success.html",
+      "customer/bookings.html",
+      "customer/contact.html",
+      "customer/experience-detail.html",
+      "customer/favorites.html",
+      "customer/homestays.html",
+      "customer/index.html",
+      "customer/login.html",
+      "customer/profile.html",
+      "customer/property-detail.html",
+      "customer/register.html",
+      "customer/review.html",
+      "customer/unit-detail.html",
+      "customer/yangmatch.html"
+    ],
+    "requiredStylesheets": [
+      "assets/css/original-customer.css",
+      "assets/css/fonts.css",
+      "assets/css/preserved-enhancements.css"
+    ],
+    "allowedStylesheets": [
+      "assets/css/original-customer.css",
+      "assets/css/fonts.css",
+      "assets/css/preserved-enhancements.css",
+      "assets/css/motion.css"
+    ],
+    "customerUi": "customer/js/ui.js",
+    "forbiddenProductCopy": [
+      "portfolio-demo-notice",
+      "injectDemoNotice",
+      "Bản trải nghiệm",
+      "đơn đặt không phải giao dịch thật",
+      "Trang này không xác nhận thanh toán trực tuyến",
+      "không thực hiện thanh toán trực tuyến",
+      "chưa thực hiện thanh toán trực tuyến",
+      "Không có thanh toán thật",
+      "Chỉ dùng thông tin thử",
+      "ảnh stock dùng cho dữ liệu demo"
+    ],
+    "hero": {
+      "file": "customer/index.html",
+      "heading": "Một góc Hà Nội, rất riêng cho bạn.",
+      "textFragments": [
+        "HÀ NỘI · MỘT NƠI ĐỂ THUỘC VỀ",
+        "Một căn nhỏ giữa Phố Cổ. Một buổi chiều bên Hồ Tây. Tìm nơi ở phù hợp với cách bạn muốn trải nghiệm Hà Nội.",
+        "Khám phá nơi ở",
+        "Tìm căn hợp gu",
+        "Phố Cổ",
+        "Hồ Tây",
+        "Trúc Bạch",
+        "Ở chậm. Sống một chút.",
+        "Không gian minh họa"
+      ],
+      "originalPhoto": {
+        "path": "assets/images/homestays/hero-hanoi-boutique.jpg",
+        "sha256": "2e296ce9620509a6bae227592f49a78ab6d1b16d2e2a9eabbffd0290f7d33fab",
+        "format": "JPEG",
+        "rights": "See ORIGINAL_ASSETS_MANIFEST.json; preserved locally, not newly cleared for public redistribution."
+      }
+    }
+  },
+  "limitations": [
+    "This is a static regression contract; computed layout, image loading, responsive screenshots and real functional flows are verified separately.",
+    "CSS/font/media preservation does not establish photo licensing or approve public deployment.",
+    "Backend, authentication, idempotency and database behavior remain the functional base plus their independent tests."
+  ]
+}

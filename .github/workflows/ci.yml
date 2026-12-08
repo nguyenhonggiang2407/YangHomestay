@@ -34,7 +34,9 @@ jobs:
         run: |
           node tools/check-browser-syntax.mjs
           node tools/check-assets.cjs
-          node --test customer/tests/*.test.cjs
+          node tools/check-original-assets.cjs
+          node tools/check-original-design.cjs
+          node --test customer/tests/*.test.cjs tools/check-original-assets.test.cjs tools/check-original-design.test.cjs
       - name: Verify PHP web deployment archive
         run: |
           python3 tools/test-build-web-release.py
@@ -95,15 +97,17 @@ jobs:
       - name: Verify booking flow, three engines and six widths
         working-directory: tests/browser
         run: npm test
+        env:
+          YANGHOMESTAY_BROWSER_OUTPUT: ${{ runner.temp }}/yang-browser-regression
+          YANGHOMESTAY_TEST_BACKEND: java
       - name: Preserve browser failure evidence
         if: failure()
         uses: actions/upload-artifact@v7.0.2
         with:
           name: browser-failure-evidence
           path: |
-            docs/test-results/browser-regression.json
-            docs/test-results/browser-failure-*.json
-            docs/screenshots/immersive/after/browser-failure-*.png
+            ${{ runner.temp }}/yang-browser-regression/browser-regression.json
+            ${{ runner.temp }}/yang-browser-regression/browser-failure-*.json
 
   postgres-integration:
     name: PostgreSQL booking concurrency and permissions
@@ -168,7 +172,8 @@ jobs:
         if: always()
         with:
           name: php-postgrest-browser-evidence
-          path: test-results/browser
+          # Rights review is separate from attribution. Keep rendered media private.
+          path: test-results/browser/results-*.json
 
   secrets:
     runs-on: ubuntu-24.04
