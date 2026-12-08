@@ -53,8 +53,12 @@ assert capabilities['yangmatch_stay_search'] is True
 assert capabilities['ephemeral_demo'] is True
 assert get('check-auth')['ephemeral_demo'] is True
 assert json.loads(read('/api/reception/session'))['enabled'] is False
-assert 'portfolio-demo-notice' in read('/customer/js/ui.js')
-assert 'YangHomestay' in read('/customer/index.html')
+assert 'portfolio-demo-notice' not in read('/customer/js/ui.js')
+home = read('/customer/index.html')
+assert 'portfolio-demo-notice' not in home
+assert 'YangHomestay' in home
+assert 'Một góc Hà Nội' in home and 'rất riêng cho bạn' in home
+assert 'original-customer.css' in home and 'hero-hanoi-boutique.jpg' in home
 assert '<svg' in read('/assets/favicon.svg')
 assert get('units')['success'] is True
 

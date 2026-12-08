@@ -30,7 +30,11 @@ function motion() {
   if (!gsap) { motionCleanup = () => {}; return; }
   if (gsap && window.ScrollTrigger) gsap.registerPlugin(window.ScrollTrigger);
   let hero = () => {}, reveal = () => {};
-  try { hero = heroMotion(gsap, document); reveal = scrollReveal(gsap, document); }
+  try {
+    // The preserved photograph keeps the owner's original framing.
+    if (!document.body.hasAttribute('data-preserve-design')) hero = heroMotion(gsap, document);
+    reveal = scrollReveal(gsap, document);
+  }
   catch { hero(); reveal(); }
   motionCleanup = () => { hero(); reveal(); };
 }

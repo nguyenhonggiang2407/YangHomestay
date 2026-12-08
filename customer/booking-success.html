@@ -5,21 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Yêu cầu đặt chỗ đã được tạo - YangHomestay</title>
   <meta name="robots" content="noindex,follow">
-  <link rel="stylesheet" href="css/style.css?v=20261126">
+  <link rel="stylesheet" href="../assets/css/original-customer.css?v=preserve-20261208">
   <meta name="theme-color" content="#1F2923">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 
   <link rel="stylesheet" href="../assets/css/fonts.css?v=20261126">
-  <link rel="stylesheet" href="../assets/css/tokens.css?v=20261126">
-  <link rel="stylesheet" href="../assets/css/immersive.css?v=20261208">
+  <link rel="stylesheet" href="../assets/css/preserved-enhancements.css?v=preserve-20261208">
   <link rel="stylesheet" href="../assets/css/motion.css?v=20261126">
   <script type="module" src="../assets/js/animations/core.js?v=20261208"></script>
 </head>
-<body>
+<body class="account-page" data-preserve-design="original-split">
 
   <a class="skip-link" href="#main-content">Bỏ qua điều hướng</a>
   <header class="site-header" id="site-header"></header>
-  <aside id="portfolio-demo-notice" class="portfolio-demo-notice" aria-label="Thông tin bản trải nghiệm">Bản trải nghiệm · Ảnh và dữ liệu dùng cho portfolio. Chỉ dùng thông tin thử; đơn đặt không phải giao dịch thật.</aside>
   <main id="main-content">
 
   <section class="section">
@@ -74,7 +72,7 @@
           var b = j.data;
           var headings = { pending: 'Yêu cầu đặt chỗ đã được tạo', confirmed: 'Đặt chỗ đã được xác nhận', checkin: 'Bạn đang lưu trú', checkout: 'Kỳ lưu trú đã hoàn thành', cancelled: 'Yêu cầu đặt chỗ đã hủy' };
           document.getElementById('success-title').textContent = headings[b.status] || 'Thông tin đơn đặt';
-          document.getElementById('success-status').textContent = 'Trạng thái: ' + UI.statusLabel(b.status) + '. Trang này không xác nhận thanh toán trực tuyến.';
+          document.getElementById('success-status').textContent = 'Trạng thái: ' + UI.statusLabel(b.status) + '.';
           document.getElementById('success-mark').hidden = b.status === 'cancelled';
           document.getElementById('booking-summary').hidden = false;
           document.getElementById('s-ref').textContent = b.booking_reference || b.reference || '—';

@@ -1,15 +1,17 @@
-# YangHomestay 2.0
+# YangHomestay
 
 Website tìm và đặt homestay tại Hà Nội, xây dựng bằng PHP, JavaScript thuần
-và Supabase PostgreSQL. Bản nâng cấp bổ sung thiết kế editorial và animation
-theo hướng progressive enhancement, giữ các API và luồng đặt chỗ hiện có.
+và Supabase PostgreSQL. Nhánh bảo tồn giao diện giữ ảnh, màu sắc, typography và
+bố cục split được chủ sở hữu chọn, cùng các cải tiến đặt phòng và bảo mật.
 
 [Mở bản demo](https://yanghomestay.helioho.st/) ·
 [Kiến trúc và đặt phòng](docs/architecture.md) ·
 [Cài đặt](#cài-đặt) · [Kết quả kiểm tra](docs/verification.md)
 
-Nhánh `feature/immersive-web-animation` là bản nâng cấp đang review, không tự
-merge vào `main`. [Design system](docs/DESIGN_SYSTEM.md) ·
+Nhánh `fix/preserve-original-design-20261208` dựa trên bản tích hợp `5513555`.
+[Nguồn và kiểm chứng bảo tồn](docs/original-design-preservation-20261208.md).
+Website công khai chưa được thay đổi bởi nhánh này. Tài liệu 2.0 trước đó:
+[Design system](docs/DESIGN_SYSTEM.md) ·
 [Animation system](docs/ANIMATION_SYSTEM.md) · [Kiểm thử 2.0](docs/TEST_REPORT.md) ·
 [Lighthouse thực đo](docs/PERFORMANCE_REPORT.md) · [Phạm vi nâng cấp](docs/UPGRADE_REPORT.md).
 
@@ -19,10 +21,9 @@ Demo HelioHost ở trên chạy bản PHP. [Chạy bản Java với PostgreSQL](
 phát hành riêng và dữ liệu tạm đặt lại khi khởi động; không dùng database của
 HelioHost. Không suy ra hai host có cùng commit giao diện.
 
-![Giao diện 2.0 chụp trên backend PostgreSQL thử riêng](docs/screenshots/immersive/after/home-desktop.png)
-
-Ảnh chụp từ ứng dụng đang chạy; ảnh căn trong ứng dụng là stock cho dữ liệu demo,
-không phải bằng chứng có phòng thật đang cho thuê. [Nguồn và phạm vi screenshot](docs/screenshots/README.md).
+Screenshot và video mới giữ riêng để chủ sở hữu duyệt. Không công khai thêm
+ảnh khi quyền sử dụng chưa được xác minh. Manifest bảo tồn ghi nguồn và trạng
+thái quyền của từng tệp; không coi attribution là xác nhận giấy phép.
 
 ## Chức năng
 

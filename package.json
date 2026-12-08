@@ -3,9 +3,10 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
-    "check": "node tools/check-assets.cjs",
-    "test": "node --test customer/tests/*.test.cjs",
-    "test:browser": "node tests/browser/php-booking.cjs"
+    "check": "node tools/check-assets.cjs && node tools/check-original-assets.cjs && node tools/check-original-design.cjs",
+    "test": "node --test customer/tests/*.test.cjs tools/check-original-assets.test.cjs tools/check-original-design.test.cjs",
+    "test:browser": "node tests/browser/php-booking.cjs",
+    "test:preserve-visual": "node tests/browser/preserve-design.cjs"
   },
   "engines": {
     "node": ">=20"
