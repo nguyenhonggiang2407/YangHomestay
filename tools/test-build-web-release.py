@@ -26,6 +26,7 @@ class CanonicalReleaseTest(unittest.TestCase):
                 ], stderr=subprocess.STDOUT)
 
             git("init", "--quiet")
+            git("config", "core.autocrlf", "true")
             (fixture / "backend").mkdir()
             path = fixture / "backend/api.php"
             canonical = b"<?php\n// $Format:%H$\necho 'fixture';\n"
