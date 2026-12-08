@@ -32,7 +32,6 @@ async function post(request, action, data) {
       try {
         const email = `browser-${crypto.randomUUID()}@example.invalid`, password = 'BrowserFixture@12345';
         assert.equal((await post(context.request, 'register', { full_name: 'Browser Fixture', email, phone: '0900000001', password, confirm_password: password })).status(), 201);
-        assert.equal((await post(context.request, 'login', { email, password })).status(), 200);
         await page.goto(base.origin + '/customer/unit-detail.html?id=' + unit);
         await page.locator('.gallery-open').waitFor();
         await page.locator('.gallery-open').click();
@@ -59,6 +58,34 @@ async function post(request, action, data) {
         await page.locator('#bk-checkout').fill(day(offset + 2));
         await page.locator('#bk-checkout').blur();
         await page.waitForFunction(() => !document.getElementById('bk-submit').disabled);
+        // Guest action must save only dates, never post a booking, then restore
+        // the same dates after genuine UI login and request a fresh quote.
+        let createPosts = 0;
+        page.on('request', request => {
+          if (request.method() === 'POST' && request.url() === api + '?action=create-booking') createPosts++;
+        });
+        await page.locator('#bk-submit').click();
+        await page.waitForURL('**/login.html?**');
+        let saved = await page.evaluate(() => JSON.parse(sessionStorage.getItem('yang-booking-login-dates')));
+        assert.deepEqual(Object.keys(saved).sort(), ['check_in', 'check_out', 'expires_at', 'unit_id']);
+        assert.equal(saved.unit_id, unit);
+        assert.equal(saved.check_in, day(offset));
+        assert.equal(saved.check_out, day(offset + 2));
+        await page.locator('#email').fill(email);
+        await page.locator('#password').fill(password);
+        const newQuote = page.waitForResponse(response => response.url().startsWith(api + '?action=booking-quote') && response.status() === 200);
+        await page.locator('#login-form button[type=submit]').click();
+        await page.locator('#bk-resumed').waitFor();
+        const newQuotePayload = await (await newQuote).json();
+        assert.equal(newQuotePayload.success, true);
+        assert.equal(await page.locator('#bk-checkin').inputValue(), day(offset));
+        assert.equal(await page.locator('#bk-checkout').inputValue(), day(offset + 2));
+        await page.waitForFunction(() => !document.getElementById('bk-submit').disabled);
+        assert.equal(await page.evaluate(() => sessionStorage.getItem('yang-booking-login-dates')), null);
+        assert.equal(new URL(page.url()).searchParams.has('resume_stay'), false);
+        assert.equal(createPosts, 0, 'restoring a quote must never submit a booking');
+        const beforeBooking = await (await context.request.get(api + '?action=my-bookings')).json();
+        assert.deepEqual(beforeBooking.data, []);
         await page.screenshot({ path: path.join(output, `quote-${engine}-${width}.png`), fullPage: true });
         let committed, firstKey, retryKey;
         await page.route('**/backend/customer-api.php?action=create-booking', async route => {
@@ -71,6 +98,7 @@ async function post(request, action, data) {
         await page.locator('#bk-submit').click();
         await page.locator('#bk-retry').waitFor();
         assert.ok(committed.id);
+        assert.equal(createPosts, 1, 'first booking happens only on explicit post-login click');
         await page.screenshot({ path: path.join(output, `recovery-${engine}-${width}.png`), fullPage: true });
         if (width === 360) assert.equal((await post(context.request, 'cancel-booking', { id: committed.id })).status(), 200);
         await page.unroute('**/backend/customer-api.php?action=create-booking');
@@ -114,8 +142,8 @@ async function post(request, action, data) {
         assert.deepEqual(errors, []);
         if (width === 360) assert.equal(detail.data.status, 'cancelled');
         else assert.equal((await post(context.request, 'cancel-booking', { id: committed.id })).status(), 200);
-        results.push({ engine, width, galleryKeyboard: true, maxStay: true, committedBookingId: committed.id, retrySameKeyAndBooking: true, reloadRecovery: true, csrfRetryRecovery: true });
-        console.log(`PASS browser ${engine} ${width}: gallery, max-stay, real booking, lost-response recovery across reload, same receipt`);
+        results.push({ engine, width, galleryKeyboard: true, maxStay: true, guestLoginDatesAndNewQuote: true, explicitConfirmation: true, committedBookingId: committed.id, retrySameKeyAndBooking: true, reloadRecovery: true, csrfRetryRecovery: true });
+        console.log(`PASS browser ${engine} ${width}: gallery, max-stay, guest dates restored with a fresh quote and explicit booking, lost-response recovery across reload, 419 retry, same receipt`);
       } catch (error) {
         await page.screenshot({ path: path.join(output, `failure-${engine}-${width}.png`), fullPage: true }).catch(() => {});
         throw error;

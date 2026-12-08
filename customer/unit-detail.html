@@ -100,6 +100,7 @@
               <input type="text" id="bk-promo" autocomplete="off" placeholder="VD: YANGNEW10">
             </div>
 
+            <p class="hidden" id="bk-resumed" role="status">Đã khôi phục ngày bạn chọn. Vui lòng kiểm tra lại số khách và giá trước khi gửi yêu cầu.</p>
             <div id="bk-quote"></div>
             <div class="avail-line hidden" id="bk-avail" role="status"></div>
             <section class="booking-alternatives" id="bk-alternatives" aria-labelledby="bk-alternatives-title" hidden>
@@ -132,7 +133,8 @@
       UI.injectHeader();
       UI.injectFooter();
 
-      var search = new URLSearchParams(location.search);
+      var currentUrl = new URL(location.href);
+      var search = currentUrl.searchParams;
       var unitId = Number(search.get('id')) || 0;
       if (unitId) document.getElementById('canonical-url').href = 'https://yanghomestay.helioho.st/customer/unit-detail.html?id=' + unitId;
       var unit = null;
@@ -263,6 +265,18 @@
         document.getElementById('bk-promo').addEventListener('change', refreshQuote);
         UI.checkAuth().then(function (customer) {
           if (!customer) return;
+          if (currentUrl.searchParams.get('resume_stay') === '1') {
+            var savedDates = draftStore.takeGuestDates(unitId);
+            currentUrl.searchParams.delete('resume_stay');
+            history.replaceState(history.state, '', currentUrl.href);
+            if (savedDates && !ci.value && !co.value && !UI.validateDateRange(savedDates.check_in, savedDates.check_out)) {
+              ci.value = savedDates.check_in;
+              co.min = UI.addDaysISO(savedDates.check_in, 1);
+              co.value = savedDates.check_out;
+              document.getElementById('bk-resumed').classList.remove('hidden');
+              refreshQuote();
+            }
+          }
           var pending = draftStore.read(customer.id, unitId);
           if (pending) showRecovery(pending, customer.id);
         });
@@ -451,7 +465,9 @@
         btn.disabled = true;
         UI.checkAuth().then(function (c) {
           if (!c) {
-            location.href = 'login.html?next=' + encodeURIComponent(location.pathname.split('/').pop() + '?id=' + unitId);
+            var savedGuestDates = draftStore.saveGuestDates(unitId, ci, co);
+            var nextUnit = 'unit-detail.html?id=' + unitId + (savedGuestDates ? '&resume_stay=1' : '');
+            location.href = 'login.html?next=' + encodeURIComponent(nextUnit);
             return;
           }
           var body = { unit_id: unitId, check_in: ci, check_out: co, adults: Math.max(1, Number(guests) || 1), children: 0 };

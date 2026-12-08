@@ -2,7 +2,10 @@
  * Only stay parameters are stored; no name, contact details or session token. */
 (function (root) {
   'use strict';
-  function createStore(storage, random) {
+  function createStore(storage, random, clock) {
+    var now = clock || Date.now;
+    var guestSlot = 'yang-booking-login-dates';
+    var maxGuestAge = 10 * 60 * 1000;
     var memory = {};
     var prefix = 'yang-booking-request:';
     function slot(customerId, unitId) { return prefix + customerId + ':' + unitId; }
@@ -33,7 +36,37 @@
       memory[key] = value;
       return value;
     }
+    function validDates(checkIn, checkOut) {
+      function validDate(value) {
+        if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+        var parsed = new Date(value + 'T00:00:00Z');
+        return !isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+      }
+      return validDate(checkIn) && validDate(checkOut) && checkIn < checkOut;
+    }
     return {
+      saveGuestDates: function (unitId, checkIn, checkOut) {
+        if (!Number.isSafeInteger(unitId) || unitId < 1 || !validDates(checkIn, checkOut)) return false;
+        try {
+          storage.setItem(guestSlot, JSON.stringify({
+            unit_id: unitId, check_in: checkIn, check_out: checkOut, expires_at: now() + maxGuestAge
+          }));
+          return true;
+        } catch (_) { return false; }
+      },
+      takeGuestDates: function (unitId) {
+        var raw;
+        try {
+          raw = storage.getItem(guestSlot);
+          storage.removeItem(guestSlot);
+        } catch (_) { return null; }
+        var value, currentTime = now();
+        try { value = JSON.parse(raw); } catch (_) { return null; }
+        if (!value || value.unit_id !== unitId || !Number.isSafeInteger(value.expires_at) ||
+            value.expires_at <= currentTime || value.expires_at > currentTime + maxGuestAge ||
+            !validDates(value.check_in, value.check_out)) return null;
+        return { check_in: value.check_in, check_out: value.check_out };
+      },
       read: read,
       prepare: function (customerId, body) {
         var normalized = payload(body), key = slot(customerId, body.unit_id), previous = read(customerId, body.unit_id);

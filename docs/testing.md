@@ -107,3 +107,12 @@ Controller nội bộ được kiểm tra method/CSRF cùng controller khách h�
 `test-admin-password-tool.php` kiểm tra helper offline với input UTF-8, giới hạn
 16/72 byte, ký tự điều khiển và việc không nhận mật khẩu qua tham số. Xem
 [bootstrap quản trị](secure-admin-bootstrap.md) trước khi áp dụng lên môi trường riêng.
+
+### Ngày đặt sau khi khách đăng nhập
+
+Bài browser smoke dùng form đăng nhập thật sau khi khách chọn ngày và bấm nút
+đặt. Ứng dụng chỉ lưu mã căn và hai ngày tối đa 10 phút trong tab; khôi phục đúng
+căn một lần, không giữ số khách, voucher, thông tin tài khoản hoặc báo giá cũ.
+Kiểm tra báo giá và phòng trống mới, xác minh chưa có booking sau khi khôi phục,
+rồi chỉ tạo yêu cầu sau lần bấm xác nhận riêng. Kiểm tra lưu trữ cũng bao gồm
+dữ liệu hết hạn, sai căn, ngày không hợp lệ và trình duyệt chặn storage.
