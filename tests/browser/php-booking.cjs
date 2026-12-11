@@ -19,6 +19,90 @@ async function post(request, action, data) {
   const csrf = await (await request.get(api + '?action=get-csrf')).json();
   return request.post(api + '?action=' + action, { data, headers: { 'X-CSRF-Token': csrf.data.token } });
 }
+
+async function checkRoomTakenWhileLoggingIn(browser, width, offset) {
+  const guest = await browser.newContext({ viewport: { width, height: width > 1000 ? 1000 : 844 } });
+  try {
+    const other = await browser.newContext();
+    try {
+      const password = 'BrowserFixture@12345';
+      const email = `room-race-guest-${crypto.randomUUID()}@example.invalid`;
+      const otherEmail = `room-race-other-${crypto.randomUUID()}@example.invalid`;
+      for (const [request, account, phone] of [
+        [guest.request, email, '0900000002'],
+        [other.request, otherEmail, '0900000003']
+      ]) {
+        const accountCreated = await post(request, 'register', { full_name: 'Room Race Fixture', email: account, phone, password, confirm_password: password });
+        assert.equal(accountCreated.status(), 201);
+      }
+      assert.equal((await post(other.request, 'login', { email: otherEmail, password })).status(), 200);
+
+      const page = await guest.newPage();
+      const errors = [];
+      let createPosts = 0;
+      page.on('pageerror', error => errors.push(error.message));
+      page.on('request', request => {
+        if (request.method() === 'POST' && request.url() === api + '?action=create-booking') createPosts++;
+      });
+      await page.goto(base.origin + '/customer/unit-detail.html?id=' + unit);
+      const checkIn = day(offset), checkOut = day(offset + 2);
+      const submit = page.locator('#bk-submit');
+      await page.locator('#bk-checkin').fill(checkIn);
+      await page.locator('#bk-checkout').fill(checkOut);
+      await page.locator('#bk-checkout').blur();
+      await page.locator('#bk-avail.ok').waitFor();
+      await submit.click();
+      await page.waitForURL('**/login.html?**');
+      assert.equal(createPosts, 0);
+
+      // A separate account really commits a booking in the disposable database
+      // while the first guest is on the login screen.
+      const bookedResponse = await post(other.request, 'create-booking', {
+        unit_id: unit, check_in: checkIn, check_out: checkOut, adults: 2,
+        idempotency_key: crypto.randomUUID()
+      });
+      assert.equal(bookedResponse.status(), 201);
+      const booked = (await bookedResponse.json()).data;
+      assert.ok(booked.id);
+      const otherHistory = await (await other.request.get(api + '?action=my-bookings')).json();
+      assert.equal(otherHistory.success, true);
+      assert.ok(otherHistory.data.some(booking => booking.id === booked.id));
+
+      await page.locator('#email').fill(email);
+      await page.locator('#password').fill(password);
+      const availability = page.waitForResponse(response => {
+        const url = new URL(response.url());
+        return url.origin + url.pathname === api && url.searchParams.get('action') === 'availability'
+          && url.searchParams.get('check_in') === checkIn && url.searchParams.get('check_out') === checkOut
+          && response.status() === 200;
+      });
+      await page.locator('#login-form button[type=submit]').click();
+      const refreshed = await (await availability).json();
+      assert.equal(refreshed.success, true);
+      assert.equal(refreshed.data.available, false);
+      await page.getByText('✕ Căn này đã kín trong khoảng ngày đã chọn', { exact: true }).waitFor();
+      assert.equal(await page.locator('#bk-checkin').inputValue(), checkIn);
+      assert.equal(await page.locator('#bk-checkout').inputValue(), checkOut);
+      assert.equal(await submit.textContent(), 'Chọn ngày khác');
+      assert.equal(await submit.isDisabled(), true);
+
+      // The original guest can pick a different available stay without
+      // placing either booking automatically.
+      await page.locator('#bk-checkin').fill(day(offset + 3));
+      await page.locator('#bk-checkout').fill(day(offset + 5));
+      await page.locator('#bk-checkout').blur();
+      await page.locator('#bk-avail.ok').waitFor();
+      assert.equal(await submit.isEnabled(), true);
+      assert.equal(createPosts, 0);
+      const guestHistory = await (await guest.request.get(api + '?action=my-bookings')).json();
+      assert.equal(guestHistory.success, true);
+      assert.deepEqual(guestHistory.data, []);
+      assert.deepEqual(errors, []);
+      assert.equal((await post(other.request, 'cancel-booking', { id: booked.id })).status(), 200);
+    } finally { await other.close(); }
+  } finally { await guest.close(); }
+}
+
 (async () => {
   await mkdir(output, { recursive: true });
   const browser = await engines[engine].launch({ headless: true });
@@ -142,8 +226,9 @@ async function post(request, action, data) {
         assert.deepEqual(errors, []);
         if (width === 360) assert.equal(detail.data.status, 'cancelled');
         else assert.equal((await post(context.request, 'cancel-booking', { id: committed.id })).status(), 200);
-        results.push({ engine, width, galleryKeyboard: true, maxStay: true, guestLoginDatesAndNewQuote: true, explicitConfirmation: true, committedBookingId: committed.id, retrySameKeyAndBooking: true, reloadRecovery: true, csrfRetryRecovery: true });
-        console.log(`PASS browser ${engine} ${width}: gallery, max-stay, guest dates restored with a fresh quote and explicit booking, lost-response recovery across reload, 419 retry, same receipt`);
+        await checkRoomTakenWhileLoggingIn(browser, width, offset + 3);
+        results.push({ roomTakenWhileLoggingIn: true, engine, width, galleryKeyboard: true, maxStay: true, guestLoginDatesAndNewQuote: true, explicitConfirmation: true, committedBookingId: committed.id, retrySameKeyAndBooking: true, reloadRecovery: true, csrfRetryRecovery: true });
+        console.log(`PASS browser ${engine} ${width}: gallery, max-stay, room taken during login with no booking posted, guest dates restored with a fresh quote and explicit booking, lost-response recovery across reload, 419 retry, same receipt`);
       } catch (error) {
         await page.screenshot({ path: path.join(output, `failure-${engine}-${width}.png`), fullPage: true }).catch(() => {});
         throw error;
